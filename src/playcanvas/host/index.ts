@@ -32,3 +32,49 @@ export interface PlayCanvasHostBridge {
   pickAt(clientX: number, clientY: number, includeFlightPlane: boolean): CanvasPickResult | null
   getParticipants(): PlayCanvasParticipantSummary
 }
+
+/** Generic scene-object projection consumed by host adapters. */
+export interface PlayCanvasSceneObjectConfig {
+  id: string
+  role?: 'mesh' | 'camera'
+  position: PlayCanvasVector3Like
+  scale: PlayCanvasVector3Like
+  selectable?: boolean
+  guard?: boolean
+}
+
+/** Entity surface required by the host to attach a published script. */
+export interface PlayCanvasScriptEntity {
+  script?: unknown
+  addComponent(type: string): unknown
+}
+
+/** Version checked before the host allocates an engine resource for an adapter. */
+export const PLAYCANVAS_HOST_CONTRACT_VERSION = 1 as const
+
+/** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
+export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {
+  readonly contractVersion: typeof PLAYCANVAS_HOST_CONTRACT_VERSION
+  mount(context: PlayCanvasHostAdapterContext<CanvasSurface, ContainerSurface>): PlayCanvasHostAdapterMount
+}
+
+export interface PlayCanvasHostAdapterContext<CanvasSurface = object, ContainerSurface = object> {
+  /** Opaque application instance supplied by the platform host. */
+  app: object
+  canvas: CanvasSurface
+  container: ContainerSurface
+}
+
+export interface PlayCanvasHostAdapterMount {
+  entities: Map<string, PlayCanvasScriptEntity>
+  hostBridge?: PlayCanvasHostBridge
+  /** Completes product-specific asynchronous readiness, such as a room join. */
+  ready?: Promise<void>
+  onResize?(size: { width: number; height: number }): void
+  onCameraControl?(detail: string): void
+  onCameraDrag?(deltaX: number, deltaY: number): void
+  onWheelZoom?(direction: 'in' | 'out'): void
+  onUpdate?(deltaSeconds: number): void
+  onStarted?(): void
+  dispose?(): void
+}

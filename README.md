@@ -60,7 +60,7 @@ const { AtClient } = require('@teknokomo/platformo-react-contracts/extension-sdk
 | ---------------------------- | ---------------------------------------------------------------------------- |
 | `.`                          | All approved Phase 1A exports                                                |
 | `./playcanvas/projects`      | PlayCanvas contracts, schemas, constants, and validation helpers             |
-| `./playcanvas/host`          | Host bridge DTOs                                                             |
+| `./playcanvas/host`          | Host bridge, adapter lifecycle, scene and host contracts                     |
 | `./database`                 | `DbExecutor` and `SqlQueryable`                                              |
 | `./extension-sdk`            | SDK types, decorators, base classes, widget and API contracts                |
 | `./extension-sdk/types`      | Runtime context and metadata types                                           |

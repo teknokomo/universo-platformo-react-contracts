@@ -1,5 +1,4 @@
 <!-- ontoindex:start -->
-
 # OntoIndex — Code Intelligence
 
 This project is indexed by OntoIndex as **universo-platformo-react-contracts**. Use the OntoIndex MCP tools to understand code, assess impact, and navigate safely.
@@ -17,30 +16,30 @@ Use OntoIndex in this order:
 
 ## Never Do
 
--   NEVER edit a function, class, or method without first running MCP `impact` or CLI `ontoindex impact` on it.
--   NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
--   NEVER rename symbols with find-and-replace — use MCP `refactor({action: "rename", ...})` which understands the call graph.
--   NEVER commit changes without step 4 verification.
+- NEVER edit a function, class, or method without first running MCP `impact` or CLI `ontoindex impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use MCP `refactor({action: "rename", ...})` which understands the call graph.
+- NEVER commit changes without step 4 verification.
 
 ## Resources
 
-| Resource                                                             | Use for                                  |
-| -------------------------------------------------------------------- | ---------------------------------------- |
-| `ontoindex://repo/universo-platformo-react-contracts/context`        | Codebase overview, check index freshness |
-| `ontoindex://repo/universo-platformo-react-contracts/clusters`       | All functional areas                     |
-| `ontoindex://repo/universo-platformo-react-contracts/processes`      | All execution flows                      |
-| `ontoindex://repo/universo-platformo-react-contracts/process/{name}` | Step-by-step execution trace             |
+| Resource | Use for |
+|----------|---------|
+| `ontoindex://repo/universo-platformo-react-contracts/context` | Codebase overview, check index freshness |
+| `ontoindex://repo/universo-platformo-react-contracts/clusters` | All functional areas |
+| `ontoindex://repo/universo-platformo-react-contracts/processes` | All execution flows |
+| `ontoindex://repo/universo-platformo-react-contracts/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 
-| Task                                         | Read this skill file                                          |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| Start here, any task                         | `.claude/skills/ontoindex/ontoindex-navigation/SKILL.md`      |
-| Understand architecture / "How does X work?" | `.claude/skills/ontoindex/ontoindex-exploring/SKILL.md`       |
-| Blast radius / "What breaks if I change X?"   | `.claude/skills/ontoindex/ontoindex-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?"             | `.claude/skills/ontoindex/ontoindex-debugging/SKILL.md`       |
-| Rename / extract / split / refactor          | `.claude/skills/ontoindex/ontoindex-refactoring/SKILL.md`     |
-| Tools, resources, schema reference           | `.claude/skills/ontoindex/ontoindex-guide/SKILL.md`           |
-| Index, status, clean, wiki CLI commands      | `.claude/skills/ontoindex/ontoindex-cli/SKILL.md`             |
+| Task | Read this skill file |
+|------|---------------------|
+| Start here, any task | `.claude/skills/ontoindex/ontoindex-navigation/SKILL.md` |
+| Understand architecture / "How does X work?" | `.claude/skills/ontoindex/ontoindex-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/ontoindex/ontoindex-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/ontoindex/ontoindex-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/ontoindex/ontoindex-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/ontoindex/ontoindex-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/ontoindex/ontoindex-cli/SKILL.md` |
 
 <!-- ontoindex:end -->
