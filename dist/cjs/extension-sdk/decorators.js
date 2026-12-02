@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.OnEvent = exports.AtServerAndClient = exports.AtClient = exports.AtServer = void 0;
+const createNoopDecorator = () => () => undefined;
+const AtServer = () => createNoopDecorator();
+exports.AtServer = AtServer;
+const AtClient = () => createNoopDecorator();
+exports.AtClient = AtClient;
+const AtServerAndClient = () => createNoopDecorator();
+exports.AtServerAndClient = AtServerAndClient;
+const OnEvent = (_eventName) => createNoopDecorator();
+exports.OnEvent = OnEvent;
