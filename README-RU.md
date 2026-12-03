@@ -26,6 +26,10 @@ MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, co
 
 У package нет `prepare`, `preinstall` или `postinstall`. Consumers используют закоммиченный `dist/` и не запускают TypeScript build при установке. Zod — точная runtime dependency (`4.6.7`) для потребителей PlayCanvas schemas.
 
+## Browser adapter ABI
+
+Контракт `./playcanvas/host` предоставляет точный namespace PlayCanvas engine, принадлежащий host, как непрозрачное поле `engine: object` в `PlayCanvasHostAdapterContext`. Версия этого host contract — `2`. Нейтральный `PlayCanvasBrowserAdapterDescriptor` содержит версию ABI adapter, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint` и SHA-256 `artifactHash` в виде 64-символьной hex-строки в нижнем регистре. Для проверки недоверенных descriptor данных экспортируется строгая `playCanvasBrowserAdapterDescriptorSchema`: она отклоняет неизвестные поля и некорректные хеши. `BrowserAdapter` объединяет проверенный descriptor с lifecycle host adapter. Версия ABI adapter меняется независимо от host contract и не меняет project, runtime-manifest, metahub или template schemas.
+
 ## Использование
 
 ```ts

@@ -44,7 +44,9 @@ describe('consumer package exports', () => {
 
   it('loads the root and neutral subpaths through CommonJS', () => {
     const rootExports = require(packageName) as Record<string, unknown>
+    const hostExports = require(`${packageName}/playcanvas/host`) as Record<string, unknown>
     expect(rootExports.playCanvasProjectSchema).toBeTypeOf('object')
+    expect(rootExports.playCanvasBrowserAdapterDescriptorSchema).toBe(hostExports.playCanvasBrowserAdapterDescriptorSchema)
     expect(rootExports.AtServer).toBeTypeOf('function')
     expect(rootExports.PLAYCANVAS_PROJECT_SCHEMA_VERSION).toBe('1')
     expect(rootExports).not.toHaveProperty('mmoommRuntimeSceneSchema')
@@ -55,7 +57,9 @@ describe('consumer package exports', () => {
     expect(require(`${packageName}/extension-sdk/decorators`).AtClient).toBeTypeOf('function')
     expect(require(`${packageName}/extension-sdk/apis/http`)).toEqual({})
     expect(require(`${packageName}/modules/compilation`).MODULE_ROLES).toEqual(['module', 'lifecycle', 'widget', 'library'])
-    expect(require(`${packageName}/playcanvas/host`).PLAYCANVAS_HOST_CONTRACT_VERSION).toBe(1)
+    expect(hostExports.PLAYCANVAS_HOST_CONTRACT_VERSION).toBe(2)
+    expect(hostExports.BROWSER_ADAPTER_ABI_VERSION).toBe(1)
+    expect(hostExports.playCanvasBrowserAdapterDescriptorSchema).toBeTypeOf('object')
     expect(require(`${packageName}/database`)).toEqual({})
   })
 
@@ -69,10 +73,13 @@ describe('consumer package exports', () => {
             const compilation = await import('${packageName}/modules/compilation')
             const host = await import('${packageName}/playcanvas/host')
             if (root.playCanvasProjectSchema !== projects.playCanvasProjectSchema) throw new Error('root/project export mismatch')
+            if (root.playCanvasBrowserAdapterDescriptorSchema !== host.playCanvasBrowserAdapterDescriptorSchema) throw new Error('root/host schema export mismatch')
             if (sdk.EXTENSION_SDK_API_VERSION !== '0.1.0') throw new Error('SDK version mismatch')
             if (decorators.AtClient.length !== 0 || Object.keys(http).length !== 0) throw new Error('SDK subpath mismatch')
             if (compilation.MODULE_ROLES.length !== 4) throw new Error('compilation constants missing')
-            if (host.PLAYCANVAS_HOST_CONTRACT_VERSION !== 1) throw new Error('host contract version missing')
+            if (host.PLAYCANVAS_HOST_CONTRACT_VERSION !== 2) throw new Error('host contract version mismatch')
+            if (host.BROWSER_ADAPTER_ABI_VERSION !== 1) throw new Error('browser adapter ABI version missing')
+            if (typeof host.playCanvasBrowserAdapterDescriptorSchema.parse !== 'function') throw new Error('browser adapter schema missing')
             if ('mmoommRuntimeSceneSchema' in root) throw new Error('product-specific export leaked')
         `
     const output = execFileSync(process.execPath, ['--input-type=module', '--eval', source], { cwd: root, encoding: 'utf8' })

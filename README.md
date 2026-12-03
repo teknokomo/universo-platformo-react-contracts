@@ -26,6 +26,10 @@ This extraction stage consumes fixed-revision Git dependencies and does not publ
 
 The package has no `prepare`, `preinstall`, or `postinstall` lifecycle. Consumers use the committed `dist/` output and do not need a TypeScript build step. Zod is an exact runtime dependency (`4.6.7`) for consumers of the PlayCanvas schemas.
 
+## Browser adapter ABI
+
+The `./playcanvas/host` contract exposes the exact host-owned PlayCanvas engine namespace as opaque `engine: object` on `PlayCanvasHostAdapterContext`. This host contract is version `2`. The neutral `PlayCanvasBrowserAdapterDescriptor` identifies the adapter ABI version, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint`, and a lowercase 64-character hexadecimal SHA-256 `artifactHash`. Parse untrusted descriptor data with the exported strict `playCanvasBrowserAdapterDescriptorSchema`; it rejects unknown fields and invalid hashes. `BrowserAdapter` combines the parsed descriptor with the host adapter lifecycle. The adapter ABI version evolves independently of the host contract and does not change project, runtime-manifest, metahub, or template schemas.
+
 ## Usage
 
 ```ts

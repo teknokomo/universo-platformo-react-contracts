@@ -1,3 +1,4 @@
+import { z } from 'zod';
 /** Neutral three-dimensional value exchanged across the PlayCanvas host boundary. */
 export interface PlayCanvasVector3Like {
     x: number;
@@ -48,15 +49,33 @@ export interface PlayCanvasScriptEntity {
     addComponent(type: string): unknown;
 }
 /** Version checked before the host allocates an engine resource for an adapter. */
-export declare const PLAYCANVAS_HOST_CONTRACT_VERSION: 1;
+export declare const PLAYCANVAS_HOST_CONTRACT_VERSION: 2;
+/** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
+export declare const BROWSER_ADAPTER_ABI_VERSION: 1;
 /** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
 export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {
     readonly contractVersion: typeof PLAYCANVAS_HOST_CONTRACT_VERSION;
     mount(context: PlayCanvasHostAdapterContext<CanvasSurface, ContainerSurface>): PlayCanvasHostAdapterMount;
 }
+/** Compatibility metadata required to identify and verify a browser adapter artifact. */
+export declare const playCanvasBrowserAdapterDescriptorSchema: z.ZodObject<{
+    adapterAbiVersion: z.ZodLiteral<1>;
+    productId: z.ZodString;
+    productVersion: z.ZodString;
+    protocolVersion: z.ZodNumber;
+    schemaFingerprint: z.ZodString;
+    artifactHash: z.ZodString;
+}, z.core.$strict>;
+export type PlayCanvasBrowserAdapterDescriptor = Readonly<z.infer<typeof playCanvasBrowserAdapterDescriptorSchema>>;
+/** Browser adapter with a versioned descriptor and the PlayCanvas host lifecycle. */
+export interface BrowserAdapter<CanvasSurface = object, ContainerSurface = object> extends PlayCanvasHostAdapter<CanvasSurface, ContainerSurface> {
+    readonly descriptor: PlayCanvasBrowserAdapterDescriptor;
+}
 export interface PlayCanvasHostAdapterContext<CanvasSurface = object, ContainerSurface = object> {
     /** Opaque application instance supplied by the platform host. */
     app: object;
+    /** Exact PlayCanvas engine namespace owned and supplied by the platform host. */
+    engine: object;
     canvas: CanvasSurface;
     container: ContainerSurface;
 }

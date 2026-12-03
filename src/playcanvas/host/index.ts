@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 /** Neutral three-dimensional value exchanged across the PlayCanvas host boundary. */
 export interface PlayCanvasVector3Like {
   x: number
@@ -50,7 +52,10 @@ export interface PlayCanvasScriptEntity {
 }
 
 /** Version checked before the host allocates an engine resource for an adapter. */
-export const PLAYCANVAS_HOST_CONTRACT_VERSION = 1 as const
+export const PLAYCANVAS_HOST_CONTRACT_VERSION = 2 as const
+
+/** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
+export const BROWSER_ADAPTER_ABI_VERSION = 1 as const
 
 /** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
 export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {
@@ -58,9 +63,37 @@ export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface 
   mount(context: PlayCanvasHostAdapterContext<CanvasSurface, ContainerSurface>): PlayCanvasHostAdapterMount
 }
 
+/** Compatibility metadata required to identify and verify a browser adapter artifact. */
+export const playCanvasBrowserAdapterDescriptorSchema = z
+  .object({
+    /** ABI version implemented by this adapter. */
+    adapterAbiVersion: z.literal(BROWSER_ADAPTER_ABI_VERSION),
+    /** Stable, product-neutral identifier assigned by the adapter owner. */
+    productId: z.string().min(1),
+    /** Version of the product implementation carried by the adapter. */
+    productVersion: z.string().min(1),
+    /** Wire or message protocol version used by the adapter. */
+    protocolVersion: z.number().int().positive(),
+    /** Fingerprint identifying the data schema expected by the adapter. */
+    schemaFingerprint: z.string().min(1),
+    /** Lowercase, 64-character hexadecimal SHA-256 digest of the adapter artifact. */
+    artifactHash: z.string().regex(/^[a-f0-9]{64}$/)
+  })
+  .strict()
+
+export type PlayCanvasBrowserAdapterDescriptor = Readonly<z.infer<typeof playCanvasBrowserAdapterDescriptorSchema>>
+
+/** Browser adapter with a versioned descriptor and the PlayCanvas host lifecycle. */
+export interface BrowserAdapter<CanvasSurface = object, ContainerSurface = object>
+  extends PlayCanvasHostAdapter<CanvasSurface, ContainerSurface> {
+  readonly descriptor: PlayCanvasBrowserAdapterDescriptor
+}
+
 export interface PlayCanvasHostAdapterContext<CanvasSurface = object, ContainerSurface = object> {
   /** Opaque application instance supplied by the platform host. */
   app: object
+  /** Exact PlayCanvas engine namespace owned and supplied by the platform host. */
+  engine: object
   canvas: CanvasSurface
   container: ContainerSurface
 }
