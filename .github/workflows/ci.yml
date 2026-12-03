@@ -50,4 +50,4 @@ jobs:
         run: |
           pnpm generate:sbom
           node -e "const sbom=require('./sbom.cdx.json'); const missing=sbom.components.filter((entry)=>!Array.isArray(entry.licenses)||entry.licenses.length===0); if(missing.length) throw new Error('Missing SBOM license metadata: '+missing.map((entry)=>entry.ref||entry.name).join(', ')); console.log('SBOM components:', sbom.components.length)"
-          node -e "const {execFileSync}=require('node:child_process'); const current=require('./sbom.cdx.json'); const committed=JSON.parse(execFileSync('git',['show','HEAD:sbom.cdx.json'],{encoding:'utf8'})); const normalize=(value)=>JSON.stringify([...value.components].sort((a,b)=>String(a.ref||a.name).localeCompare(String(b.ref||b.name)))); if(normalize(current)!==normalize(committed)) throw new Error('SBOM component graph drifted from the committed artifact'); console.log('SBOM component graph matches HEAD')"
+          node scripts/check-sbom-component-graph.cjs

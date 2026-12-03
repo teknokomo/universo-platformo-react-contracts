@@ -79,7 +79,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:sbom": "pnpm sbom --sbom-format cyclonedx --out sbom.cdx.json",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check"
+    "test:sbom-graph": "node --test scripts/sbomComponentGraph.test.cjs",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm test:sbom-graph"
   },
   "dependencies": {
     "zod": "4.6.7"
