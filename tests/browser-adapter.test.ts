@@ -5,7 +5,9 @@ import {
   playCanvasBrowserAdapterDescriptorSchema,
   type BrowserAdapter,
   type PlayCanvasBrowserAdapterDescriptor,
-  type PlayCanvasHostAdapterContext
+  type PlayCanvasHostAdapterContext,
+  type PlayCanvasRuntimeSceneConfig,
+  type PlayCanvasRuntimeSceneResolver
 } from '@teknokomo/platformo-react-contracts/playcanvas/host'
 
 const descriptor: PlayCanvasBrowserAdapterDescriptor = {
@@ -48,6 +50,28 @@ describe('neutral browser adapter ABI', () => {
     expect(playCanvasBrowserAdapterDescriptorSchema.parse(descriptor)).toEqual(descriptor)
     expect(adapter.descriptor).toEqual(descriptor)
     expect(adapter.mount({ app: {}, engine: {}, canvas: {}, container: {} }).entities).toEqual(new Map())
+  })
+
+  it('keeps product manifest parsing behind a neutral runtime-scene resolver', () => {
+    const scene: PlayCanvasRuntimeSceneConfig = {
+      controlledObjectId: 'player',
+      targetObjectId: 'station',
+      objects: [
+        {
+          id: 'player',
+          role: 'mesh',
+          position: { x: 0, y: 0, z: 0 },
+          scale: { x: 1, y: 1, z: 1 },
+          selectable: true
+        }
+      ]
+    }
+    const resolver: PlayCanvasRuntimeSceneResolver = {
+      resolveRuntimeSceneConfig: (metadata) => (metadata === 'trusted' ? scene : undefined)
+    }
+
+    expect(resolver.resolveRuntimeSceneConfig('trusted')).toEqual(scene)
+    expect(resolver.resolveRuntimeSceneConfig({ untrusted: true })).toBeUndefined()
   })
 
   it('rejects unsupported ABI versions, malformed hashes, and unknown descriptor fields', () => {

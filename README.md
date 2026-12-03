@@ -30,6 +30,10 @@ The package has no `prepare`, `preinstall`, or `postinstall` lifecycle. Consumer
 
 The `./playcanvas/host` contract exposes the exact host-owned PlayCanvas engine namespace as opaque `engine: object` on `PlayCanvasHostAdapterContext`. This host contract is version `2`. The neutral `PlayCanvasBrowserAdapterDescriptor` identifies the adapter ABI version, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint`, and a lowercase 64-character hexadecimal SHA-256 `artifactHash`. Parse untrusted descriptor data with the exported strict `playCanvasBrowserAdapterDescriptorSchema`; it rejects unknown fields and invalid hashes. `BrowserAdapter` combines the parsed descriptor with the host adapter lifecycle. The adapter ABI version evolves independently of the host contract and does not change project, runtime-manifest, metahub, or template schemas.
 
+## Runtime scene projection
+
+Product metadata remains opaque to the neutral contracts package. A trusted product adapter can implement `PlayCanvasRuntimeSceneResolver` to project verified manifest metadata into `PlayCanvasRuntimeSceneConfig`; the host consumes that neutral DTO without knowing product-specific metadata keys. The projection may include scene objects, controlled and target object identifiers, cruise speed, and intent distance. This is a TypeScript boundary only and does not add or version a persisted manifest schema.
+
 ## Usage
 
 ```ts

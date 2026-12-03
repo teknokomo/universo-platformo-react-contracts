@@ -30,6 +30,10 @@ MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, co
 
 Контракт `./playcanvas/host` предоставляет точный namespace PlayCanvas engine, принадлежащий host, как непрозрачное поле `engine: object` в `PlayCanvasHostAdapterContext`. Версия этого host contract — `2`. Нейтральный `PlayCanvasBrowserAdapterDescriptor` содержит версию ABI adapter, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint` и SHA-256 `artifactHash` в виде 64-символьной hex-строки в нижнем регистре. Для проверки недоверенных descriptor данных экспортируется строгая `playCanvasBrowserAdapterDescriptorSchema`: она отклоняет неизвестные поля и некорректные хеши. `BrowserAdapter` объединяет проверенный descriptor с lifecycle host adapter. Версия ABI adapter меняется независимо от host contract и не меняет project, runtime-manifest, metahub или template schemas.
 
+## Проекция runtime-сцены
+
+Нейтральный package contracts не интерпретирует product metadata. Trusted product adapter может реализовать `PlayCanvasRuntimeSceneResolver` и преобразовать проверенные manifest metadata в `PlayCanvasRuntimeSceneConfig`; host получает нейтральный DTO и не знает product-specific metadata keys. Проекция может содержать объекты сцены, идентификаторы управляемого и целевого объектов, скорость движения и расстояние для intent. Это только TypeScript boundary: сохранённая manifest schema не добавляется и не версионируется.
+
 ## Использование
 
 ```ts

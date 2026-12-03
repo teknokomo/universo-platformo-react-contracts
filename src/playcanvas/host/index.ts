@@ -45,6 +45,20 @@ export interface PlayCanvasSceneObjectConfig {
   guard?: boolean
 }
 
+/** Product-neutral scene projection consumed by the authoritative runtime host. */
+export interface PlayCanvasRuntimeSceneConfig {
+  objects?: readonly PlayCanvasSceneObjectConfig[]
+  controlledObjectId?: string
+  targetObjectId?: string
+  cruiseSpeed?: number
+  intentDistance?: number
+}
+
+/** Product adapter seam for converting verified manifest metadata into a host scene projection. */
+export interface PlayCanvasRuntimeSceneResolver {
+  resolveRuntimeSceneConfig(metadata: unknown): PlayCanvasRuntimeSceneConfig | undefined
+}
+
 /** Entity surface required by the host to attach a published script. */
 export interface PlayCanvasScriptEntity {
   script?: unknown
