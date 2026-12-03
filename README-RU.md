@@ -5,7 +5,7 @@
 ## Область
 
 - PlayCanvas project, scene, asset, script, binding, generated-artifact, sourcefile, snapshot и runtime-manifest контракты.
-- Узкие `PlayCanvasHostBridge` DTO, доступные опубликованным scripts.
+- Узкие `PlayCanvasHostBridge` DTO для опубликованных scripts: непрозрачная передача именованных сообщений и универсальный выбор с учётом плоскости.
 - `DbExecutor` и `SqlQueryable` без реализаций БД.
 - Extension SDK authoring types, decorators, base classes, widget contracts и host API interfaces.
 - Module и PlayCanvas script compilation input/output types.
@@ -32,7 +32,15 @@ MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, co
 
 ## Проекция runtime-сцены
 
-Нейтральный package contracts не интерпретирует product metadata. Trusted product adapter может реализовать `PlayCanvasRuntimeSceneResolver` и преобразовать проверенные manifest metadata в `PlayCanvasRuntimeSceneConfig`; host получает нейтральный DTO и не знает product-specific metadata keys. Проекция может содержать объекты сцены, идентификаторы управляемого и целевого объектов, скорость движения и расстояние для intent. Это только TypeScript boundary: сохранённая manifest schema не добавляется и не версионируется.
+Нейтральный package contracts не интерпретирует product metadata. Trusted product adapter может реализовать `PlayCanvasRuntimeSceneResolver` и преобразовать проверенные manifest metadata в `PlayCanvasRuntimeSceneConfig`; host получает только общую геометрию объектов и параметры выбора, не зная product-specific metadata keys. Роли объектов, движение и runtime-настройки остаются в конфигурации продукта. Это только TypeScript boundary: сохранённая manifest schema не добавляется и не версионируется.
+
+## Политика runtime-комнаты
+
+`PlayCanvasRuntimeRoomPolicyFactory` — нейтральный контракт для передачи правил комнаты доверенному серверному host. Фабрика получает проверенный `PlayCanvasRuntimeRoomContext` (идентификаторы приложения и scope, режим доступа, необязательные идентификаторы публикации/workspace/конфигурации, метаданные совместимости продукта, проекцию сцены и непрозрачную конфигурацию продукта) и `PlayCanvasRuntimeRoomCapabilities`. Host предоставляет генерацию UUIDv7, время, конструкторы Schema и регистрацию её полей, обновление состояния, обработку переподключения и рассылки. Политика создаёт собственную форму состояния с этими конструкторами; контракт не предписывает Schema и не сериализует внутренние данные host.
+
+Код продукта может реализовать `PlayCanvasRuntimeRoomIdentityResolver`, чтобы преобразовать непрозрачный `productConfiguration` в стабильную конфигурацию идентичности комнаты. Platformo получает только результат resolver и не должен знать product-specific keys.
+
+DTO авторизованного участника `PlayCanvasRuntimeRoomClient` содержит только `sessionId`, nullable `userId` и `displayName`, `canControl` и функцию `send`. Политика задаёт hooks создания, входа, потери соединения, переподключения, выхода, сообщения, такта и завершения; hooks входа, потери соединения, переподключения, выхода и сообщения могут быть асинхронными. Типы сообщений — произвольные строки с непрозрачными payload, поэтому host не интерпретирует продуктовые сообщения. `resolveParticipantContext` возвращает непрозрачное значение, принадлежащее продукту, либо `null`; host не анализирует его структуру. Browser bridge также передаёт произвольные имена сообщений и непрозрачные payload. Пакет задаёт только ABI: реализация runtime-комнаты и изменения сохранённой схемы или её версии не добавляются.
 
 ## Использование
 

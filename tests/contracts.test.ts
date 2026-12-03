@@ -1,11 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { DbExecutor, SqlQueryable } from '@teknokomo/platformo-react-contracts/database'
-import type {
-  CanvasPickResult,
-  PlayCanvasHostBridge,
-  PlayCanvasHostIntent,
-  PlayCanvasVector3Like
-} from '@teknokomo/platformo-react-contracts/playcanvas/host'
+import type { CanvasPickResult, PlayCanvasHostBridge, PlayCanvasVector3Like } from '@teknokomo/platformo-react-contracts/playcanvas/host'
 import type {
   CompiledModuleArtifact,
   ModuleCompilationInput,
@@ -59,18 +54,22 @@ describe('neutral cross-package contracts', () => {
     expect(executor.isReleased()).toBe(false)
   })
 
-  it('types the narrow PlayCanvas host bridge and intents', () => {
+  it('types the narrow PlayCanvas host bridge with opaque named messages', () => {
     const point: PlayCanvasVector3Like = { x: 1, y: 2, z: 3 }
-    const intent: PlayCanvasHostIntent = { type: 'move_to_point', target: point }
     const pick: CanvasPickResult = { point, objectId: 'entity-1' }
+    const pickPlaneOptions: boolean[] = []
     const bridge: PlayCanvasHostBridge = {
-      sendIntent: () => true,
-      pickAt: () => pick,
+      sendMessage: () => true,
+      pickAt: (_clientX, _clientY, includePlane) => {
+        pickPlaneOptions.push(includePlane)
+        return pick
+      },
       getParticipants: () => ({ total: 2, remote: 1 })
     }
 
-    expect(bridge.sendIntent(intent)).toBe(true)
+    expect(bridge.sendMessage('product-owned-message', { opaque: point })).toBe(true)
     expect(bridge.pickAt(0, 0, false)).toEqual(pick)
+    expect(pickPlaneOptions).toEqual([false])
     expect(bridge.getParticipants()).toEqual({ total: 2, remote: 1 })
   })
 

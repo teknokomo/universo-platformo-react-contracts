@@ -5,7 +5,7 @@ Consumer-safe contracts for Universo MMOOMM PlayCanvas and Platformo. Version `0
 ## Scope
 
 - PlayCanvas project, scene, asset, script, binding, generated-artifact, sourcefile, snapshot, and runtime-manifest contracts.
-- The narrow `PlayCanvasHostBridge` DTOs exposed to published scripts.
+- The narrow `PlayCanvasHostBridge` DTOs exposed to published scripts, with opaque named-message transport and generic plane picking.
 - `DbExecutor` and `SqlQueryable` interfaces, without database implementations.
 - Extension SDK authoring types, decorators, base classes, widget contracts, and host API interfaces.
 - Module and PlayCanvas script compilation input/output types.
@@ -32,7 +32,15 @@ The `./playcanvas/host` contract exposes the exact host-owned PlayCanvas engine 
 
 ## Runtime scene projection
 
-Product metadata remains opaque to the neutral contracts package. A trusted product adapter can implement `PlayCanvasRuntimeSceneResolver` to project verified manifest metadata into `PlayCanvasRuntimeSceneConfig`; the host consumes that neutral DTO without knowing product-specific metadata keys. The projection may include scene objects, controlled and target object identifiers, cruise speed, and intent distance. This is a TypeScript boundary only and does not add or version a persisted manifest schema.
+Product metadata remains opaque to the neutral contracts package. A trusted product adapter can implement `PlayCanvasRuntimeSceneResolver` to project verified manifest metadata into `PlayCanvasRuntimeSceneConfig`; the host consumes only generic scene object geometry and selection affordances, without knowing product-specific metadata keys. Product object roles, movement settings and runtime tuning remain in product-owned configuration. This is a TypeScript boundary only and does not add or version a persisted manifest schema.
+
+## Runtime room policy
+
+`PlayCanvasRuntimeRoomPolicyFactory` is the product-neutral seam for supplying room rules to a trusted server host. The factory receives a verified `PlayCanvasRuntimeRoomContext` (application and scope identity, access mode, optional publication/workspace/configuration identifiers, product compatibility metadata, scene projection, and opaque product configuration) plus `PlayCanvasRuntimeRoomCapabilities`. The host supplies UUIDv7 generation, time, Schema constructors and field registration, state updates, reconnection handling, and broadcasts. Product policy defines its own state shape with those constructors; the contract does not prescribe or serialize host internals.
+
+Product code can implement `PlayCanvasRuntimeRoomIdentityResolver` to project stable room identity configuration from opaque `productConfiguration`. Platformo receives only the resolver's result and does not need to know product-specific keys.
+
+The authorized `PlayCanvasRuntimeRoomClient` DTO contains only `sessionId`, nullable `userId` and `displayName`, `canControl`, and a `send` function. Policies define create, join, drop, reconnect, leave, message, tick, and dispose hooks; join, drop, reconnect, leave, and message hooks may be asynchronous. Message types are arbitrary strings with opaque payloads, so the host does not interpret product messages. `resolveParticipantContext` returns an opaque product-owned value or `null`; the host does not inspect its shape. The browser bridge likewise transports arbitrary named messages and opaque payloads. This package defines the ABI only and includes no room runtime implementation or persisted schema/version change.
 
 ## Usage
 

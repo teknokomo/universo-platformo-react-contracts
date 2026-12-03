@@ -10,16 +10,6 @@ export interface CanvasPickResult {
     point: PlayCanvasVector3Like;
     objectId?: string;
 }
-/** Intent shape accepted by the published-script host bridge. */
-export type PlayCanvasHostIntent = {
-    type: 'move_to_point';
-    target: PlayCanvasVector3Like;
-} | {
-    type: 'move_to_object';
-    objectId: string;
-} | {
-    type: 'stop';
-};
 /** Read-only participant summary exposed to published scripts. */
 export interface PlayCanvasParticipantSummary {
     total: number;
@@ -30,8 +20,10 @@ export interface PlayCanvasParticipantSummary {
  * script. The room, sequence allocation and DOM input remain widget-owned.
  */
 export interface PlayCanvasHostBridge {
-    sendIntent(intent: PlayCanvasHostIntent): boolean;
-    pickAt(clientX: number, clientY: number, includeFlightPlane: boolean): CanvasPickResult | null;
+    /** Sends an opaque product-owned named message through the host bridge. */
+    sendMessage(messageType: string, payload?: unknown): boolean;
+    /** Picks at canvas coordinates, optionally including the generic world plane. */
+    pickAt(clientX: number, clientY: number, includePlane: boolean): CanvasPickResult | null;
     getParticipants(): PlayCanvasParticipantSummary;
 }
 /** Generic scene-object projection consumed by host adapters. */
@@ -41,19 +33,71 @@ export interface PlayCanvasSceneObjectConfig {
     position: PlayCanvasVector3Like;
     scale: PlayCanvasVector3Like;
     selectable?: boolean;
-    guard?: boolean;
 }
 /** Product-neutral scene projection consumed by the authoritative runtime host. */
 export interface PlayCanvasRuntimeSceneConfig {
     objects?: readonly PlayCanvasSceneObjectConfig[];
-    controlledObjectId?: string;
-    targetObjectId?: string;
-    cruiseSpeed?: number;
-    intentDistance?: number;
 }
 /** Product adapter seam for converting verified manifest metadata into a host scene projection. */
 export interface PlayCanvasRuntimeSceneResolver {
     resolveRuntimeSceneConfig(metadata: unknown): PlayCanvasRuntimeSceneConfig | undefined;
+}
+/** Authorized participant DTO exposed to a runtime room policy. */
+export interface PlayCanvasRuntimeRoomClient {
+    sessionId: string;
+    userId: string | null;
+    displayName: string | null;
+    canControl: boolean;
+    send(messageType: string, payload?: unknown): void;
+}
+/** Verified, product-neutral context supplied when a runtime room is created. */
+export interface PlayCanvasRuntimeRoomContext {
+    applicationId: string;
+    scopeId: string;
+    accessMode: 'member' | 'public';
+    publicationId: string | null;
+    workspaceId: string | null;
+    roomConfigHash: string | null;
+    productId: string;
+    productVersion: string;
+    protocolVersion: number;
+    schemaFingerprint: string;
+    /** Product scene data is forwarded without interpretation by the host. */
+    scene: unknown;
+    productConfiguration: unknown;
+}
+/** Host-owned capabilities available to a runtime room policy. */
+export interface PlayCanvasRuntimeRoomCapabilities {
+    createUuidV7(): string;
+    now(): number;
+    schema: {
+        SchemaBase: new () => object;
+        MapSchemaBase: new () => unknown;
+        defineTypes(type: unknown, fields: Record<string, unknown>): void;
+    };
+    setState(state: object): void;
+    allowReconnection(client: PlayCanvasRuntimeRoomClient, seconds: number): Promise<void>;
+    broadcast(messageType: string, payload?: unknown, exceptSessionId?: string): void;
+}
+/** Product-owned room rules invoked by the neutral authoritative host. */
+export interface PlayCanvasRuntimeRoomPolicy {
+    policyVersion: 1;
+    onCreate(): void;
+    onJoin(client: PlayCanvasRuntimeRoomClient): boolean | Promise<boolean>;
+    onDrop(client: PlayCanvasRuntimeRoomClient): void | Promise<void>;
+    onReconnect(client: PlayCanvasRuntimeRoomClient): boolean | Promise<boolean>;
+    onLeave(client: PlayCanvasRuntimeRoomClient, consented: boolean): void | Promise<void>;
+    onMessage(client: PlayCanvasRuntimeRoomClient, messageType: string, payload: unknown): void | Promise<void>;
+    onTick(deltaMs: number): void;
+    onDispose(): void;
+    /** Returns product-owned participant context as opaque JSON-compatible data. */
+    resolveParticipantContext(userId: string): unknown | null;
+}
+/** Factory for product policy, called with verified context and host capabilities. */
+export type PlayCanvasRuntimeRoomPolicyFactory = (context: PlayCanvasRuntimeRoomContext, capabilities: PlayCanvasRuntimeRoomCapabilities) => PlayCanvasRuntimeRoomPolicy;
+/** Product-owned projection of opaque configuration into stable room identity data. */
+export interface PlayCanvasRuntimeRoomIdentityResolver {
+    resolveRoomIdentityConfiguration(productConfiguration: unknown): unknown;
 }
 /** Entity surface required by the host to attach a published script. */
 export interface PlayCanvasScriptEntity {
