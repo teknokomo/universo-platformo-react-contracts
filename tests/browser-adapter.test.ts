@@ -30,7 +30,7 @@ const descriptor: PlayCanvasBrowserAdapterDescriptor = {
 }
 
 describe('neutral browser adapter ABI', () => {
-  it('exposes the exact host-owned engine namespace through host contract v2', () => {
+  it('exposes the exact host-owned engine namespace through host contract v3', () => {
     const engineNamespace = { Entity: 'opaque host-owned engine value' }
     const context: PlayCanvasHostAdapterContext = {
       app: {},
@@ -39,8 +39,8 @@ describe('neutral browser adapter ABI', () => {
       container: {}
     }
 
-    expect(PLAYCANVAS_HOST_CONTRACT_VERSION).toBe(2)
-    expectTypeOf(PLAYCANVAS_HOST_CONTRACT_VERSION).toEqualTypeOf<2>()
+    expect(PLAYCANVAS_HOST_CONTRACT_VERSION).toBe(3)
+    expectTypeOf(PLAYCANVAS_HOST_CONTRACT_VERSION).toEqualTypeOf<3>()
     expect(context.engine).toBe(engineNamespace)
   })
 
@@ -54,8 +54,8 @@ describe('neutral browser adapter ABI', () => {
       }
     }
 
-    expect(BROWSER_ADAPTER_ABI_VERSION).toBe(2)
-    expectTypeOf(descriptor.adapterAbiVersion).toEqualTypeOf<2>()
+    expect(BROWSER_ADAPTER_ABI_VERSION).toBe(3)
+    expectTypeOf(descriptor.adapterAbiVersion).toEqualTypeOf<3>()
     expect(descriptor.artifactHash).toMatch(/^[a-f0-9]{64}$/)
     expect(playCanvasBrowserAdapterDescriptorSchema.parse(descriptor)).toEqual(descriptor)
     expect(adapter.descriptor).toEqual(descriptor)

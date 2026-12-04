@@ -350,10 +350,10 @@ export interface PlayCanvasScriptEntity {
 }
 
 /** Version checked before the host allocates an engine resource for an adapter. */
-export const PLAYCANVAS_HOST_CONTRACT_VERSION = 2 as const
+export const PLAYCANVAS_HOST_CONTRACT_VERSION = 3 as const
 
 /** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
-export const BROWSER_ADAPTER_ABI_VERSION = 2 as const
+export const BROWSER_ADAPTER_ABI_VERSION = 3 as const
 
 /** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
 export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {

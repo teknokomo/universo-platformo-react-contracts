@@ -319,9 +319,9 @@ export interface PlayCanvasScriptEntity {
     addComponent(type: string): unknown;
 }
 /** Version checked before the host allocates an engine resource for an adapter. */
-export declare const PLAYCANVAS_HOST_CONTRACT_VERSION: 2;
+export declare const PLAYCANVAS_HOST_CONTRACT_VERSION: 3;
 /** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
-export declare const BROWSER_ADAPTER_ABI_VERSION: 2;
+export declare const BROWSER_ADAPTER_ABI_VERSION: 3;
 /** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
 export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {
     readonly contractVersion: typeof PLAYCANVAS_HOST_CONTRACT_VERSION;
@@ -329,7 +329,7 @@ export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface 
 }
 /** Compatibility metadata required to identify and verify a browser adapter artifact. */
 export declare const playCanvasBrowserAdapterDescriptorSchema: z.ZodObject<{
-    adapterAbiVersion: z.ZodLiteral<2>;
+    adapterAbiVersion: z.ZodLiteral<3>;
     productId: z.ZodString;
     productVersion: z.ZodString;
     protocolVersion: z.ZodNumber;
