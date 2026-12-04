@@ -70,26 +70,78 @@ describe('neutral browser adapter ABI', () => {
         tone: 'success'
       },
       participants: { total: 1, remote: 0 },
+      participantLabel: {
+        key: 'widget.participants',
+        defaultValue: 'Participants',
+        localized: { en: 'Crew', ru: 'Экипаж' }
+      },
       showViewOnly: false,
       actions: [
         {
-          id: 'open-economy',
-          label: { key: 'runtime.openEconomy', defaultValue: 'Open details' },
+          id: 'open-details',
+          label: { key: 'widget.openDetails', defaultValue: 'Open details' },
           icon: 'dialog',
           disabled: false,
-          dialogId: 'economy'
+          dialogId: 'details'
         }
       ],
       hud: { visible: true, items: [] },
       panels: [],
+      dialogs: [
+        {
+          id: 'details',
+          title: { key: 'widget.details', defaultValue: 'Details' },
+          closeLabel: { key: 'widget.close', defaultValue: 'Close' },
+          sections: [
+            {
+              id: 'summary',
+              title: { key: 'widget.summary', defaultValue: 'Summary' },
+              description: { key: 'widget.summaryDescription', defaultValue: 'Current values' },
+              rows: [
+                {
+                  id: 'status',
+                  label: { key: 'widget.status', defaultValue: 'Status' },
+                  value: { key: 'widget.ready', defaultValue: 'Ready' },
+                  tone: 'info'
+                }
+              ],
+              progress: { value: 25, max: 100, label: { key: 'widget.progress', defaultValue: 'Progress' } },
+              fields: [
+                {
+                  id: 'amount',
+                  label: { key: 'widget.amount', defaultValue: 'Amount' },
+                  value: '2',
+                  type: 'number',
+                  min: 0,
+                  step: 0.1,
+                  disabled: false,
+                  error: false,
+                  helperText: { key: 'widget.amountHelp', defaultValue: 'Enter an amount' }
+                },
+                { id: 'note', label: { key: 'widget.note', defaultValue: 'Note' }, value: '', type: 'text' }
+              ],
+              actions: [{ id: 'save', label: { key: 'widget.save', defaultValue: 'Save' }, disabled: false }]
+            }
+          ]
+        }
+      ],
       alerts: []
     }
+    const visualLabViewModel: PlayCanvasWidgetViewModel = {
+      status: viewModel.status,
+      participants: viewModel.participants,
+      showViewOnly: false,
+      actions: [],
+      hud: { visible: false, items: [] },
+      panels: [],
+      dialogs: [],
+      alerts: []
+    }
+    const receivedInputs: unknown[] = []
     const controller: PlayCanvasWidgetController = {
       getSnapshot: () => viewModel,
       subscribe: () => () => undefined,
-      dispatch: (input) => {
-        expect(input).toEqual({ type: 'activate', actionId: 'open-economy' })
-      }
+      dispatch: (input) => receivedInputs.push(input)
     }
     const options: PlayCanvasBrowserAdapterOptions = {
       apiBaseUrl: '/api/v1',
@@ -134,7 +186,14 @@ describe('neutral browser adapter ABI', () => {
       productConfiguration: 'manifest',
       attachManifestScripts: false
     })
-    controller.dispatch({ type: 'activate', actionId: 'open-economy' })
+    controller.dispatch({ type: 'activate', actionId: 'open-details' })
+    controller.dispatch({ type: 'change-field', fieldId: 'amount', value: '3.5' })
+    expect(receivedInputs).toEqual([
+      { type: 'activate', actionId: 'open-details' },
+      { type: 'change-field', fieldId: 'amount', value: '3.5' }
+    ])
+    expect(viewModel.participantLabel?.localized).toEqual({ en: 'Crew', ru: 'Экипаж' })
+    expect(visualLabViewModel.participantLabel).toBeUndefined()
     expect(productAdapter.createHostAdapter(options).mount({ app: {}, engine: {}, canvas: {}, container: {} }).widgetController).toBe(
       controller
     )

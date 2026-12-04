@@ -25,6 +25,7 @@ export type PlayCanvasWidgetTextValue = string | number | PlayCanvasWidgetText
 export interface PlayCanvasWidgetText {
   key: string
   defaultValue: string
+  localized?: Readonly<Record<string, string>>
   values?: Readonly<Record<string, PlayCanvasWidgetTextValue>>
 }
 
@@ -62,6 +63,54 @@ export interface PlayCanvasWidgetChoicePanel {
   choices: readonly PlayCanvasWidgetChoice[]
 }
 
+export interface PlayCanvasWidgetDialogAction {
+  id: string
+  label: PlayCanvasWidgetText
+  disabled?: boolean
+}
+
+export interface PlayCanvasWidgetDialogRow {
+  id: string
+  label: PlayCanvasWidgetText
+  value: PlayCanvasWidgetText
+  tone?: PlayCanvasWidgetTone
+}
+
+export interface PlayCanvasWidgetDialogProgress {
+  value: number
+  max: number
+  label: PlayCanvasWidgetText
+}
+
+export interface PlayCanvasWidgetDialogField {
+  id: string
+  label: PlayCanvasWidgetText
+  value: string
+  type: 'number' | 'text'
+  min?: number
+  step?: number
+  disabled?: boolean
+  error?: boolean
+  helperText?: PlayCanvasWidgetText
+}
+
+export interface PlayCanvasWidgetDialogSection {
+  id: string
+  title?: PlayCanvasWidgetText
+  description?: PlayCanvasWidgetText
+  rows?: readonly PlayCanvasWidgetDialogRow[]
+  progress?: PlayCanvasWidgetDialogProgress
+  fields?: readonly PlayCanvasWidgetDialogField[]
+  actions?: readonly PlayCanvasWidgetDialogAction[]
+}
+
+export interface PlayCanvasWidgetDialogModel {
+  id: string
+  title: PlayCanvasWidgetText
+  closeLabel?: PlayCanvasWidgetText
+  sections: readonly PlayCanvasWidgetDialogSection[]
+}
+
 export interface PlayCanvasWidgetAlertModel {
   id: string
   tone: Exclude<PlayCanvasWidgetTone, 'default'>
@@ -81,6 +130,7 @@ export interface PlayCanvasWidgetStatusModel {
 export interface PlayCanvasWidgetViewModel {
   status: PlayCanvasWidgetStatusModel
   participants: PlayCanvasParticipantSummary
+  participantLabel?: PlayCanvasWidgetText
   showViewOnly: boolean
   actions: readonly PlayCanvasWidgetActionModel[]
   hud: {
@@ -88,6 +138,7 @@ export interface PlayCanvasWidgetViewModel {
     items: readonly PlayCanvasWidgetHudItem[]
   }
   panels: readonly PlayCanvasWidgetChoicePanel[]
+  dialogs: readonly PlayCanvasWidgetDialogModel[]
   alerts: readonly PlayCanvasWidgetAlertModel[]
 }
 
@@ -95,6 +146,7 @@ export interface PlayCanvasWidgetViewModel {
 export type PlayCanvasWidgetControllerInput =
   | { type: 'activate'; actionId: string }
   | { type: 'select'; panelId: string; value: string }
+  | { type: 'change-field'; fieldId: string; value: string }
   | { type: 'canvas'; gesture: 'click' | 'double-click' | 'hover'; clientX: number; clientY: number }
   | { type: 'keyboard'; key: string }
   | { type: 'camera-drag'; deltaX: number; deltaY: number }
