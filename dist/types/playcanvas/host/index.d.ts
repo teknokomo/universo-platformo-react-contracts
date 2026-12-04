@@ -15,6 +15,118 @@ export interface PlayCanvasParticipantSummary {
     total: number;
     remote: number;
 }
+export type PlayCanvasWidgetTextValue = string | number | PlayCanvasWidgetText;
+/** A host-localized message supplied by a product widget controller. */
+export interface PlayCanvasWidgetText {
+    key: string;
+    defaultValue: string;
+    values?: Readonly<Record<string, PlayCanvasWidgetTextValue>>;
+}
+export type PlayCanvasWidgetTone = 'default' | 'error' | 'info' | 'success' | 'warning';
+/** Generic toolbar action presentation; behavior remains with the product controller. */
+export interface PlayCanvasWidgetActionModel {
+    id: string;
+    label: PlayCanvasWidgetText;
+    icon: 'dialog' | 'action' | 'navigate' | 'stop' | 'reset-view' | 'zoom-in' | 'zoom-out' | 'rotate-left' | 'rotate-right';
+    disabled: boolean;
+    shortcut?: string;
+    dialogId?: string;
+}
+/** Generic HUD item rendered by the host using its existing MUI primitives. */
+export interface PlayCanvasWidgetHudItem {
+    id: string;
+    message: PlayCanvasWidgetText;
+    tone?: PlayCanvasWidgetTone;
+}
+export interface PlayCanvasWidgetChoice {
+    value: string;
+    label: PlayCanvasWidgetText;
+    detail?: PlayCanvasWidgetText;
+    pressed: boolean;
+}
+/** A product-provided choice list, presented by the host as a generic panel. */
+export interface PlayCanvasWidgetChoicePanel {
+    id: string;
+    label: PlayCanvasWidgetText;
+    selectedSummary?: PlayCanvasWidgetText;
+    choices: readonly PlayCanvasWidgetChoice[];
+}
+export interface PlayCanvasWidgetAlertModel {
+    id: string;
+    tone: Exclude<PlayCanvasWidgetTone, 'default'>;
+    message: PlayCanvasWidgetText;
+    dismissible: boolean;
+    action?: Pick<PlayCanvasWidgetActionModel, 'id' | 'label'>;
+}
+export interface PlayCanvasWidgetStatusModel {
+    id: string;
+    message: PlayCanvasWidgetText;
+    tone: PlayCanvasWidgetTone;
+    testId?: string;
+}
+/** Immutable product state consumed by the platform widget shell. */
+export interface PlayCanvasWidgetViewModel {
+    status: PlayCanvasWidgetStatusModel;
+    participants: PlayCanvasParticipantSummary;
+    showViewOnly: boolean;
+    actions: readonly PlayCanvasWidgetActionModel[];
+    hud: {
+        visible: boolean;
+        items: readonly PlayCanvasWidgetHudItem[];
+    };
+    panels: readonly PlayCanvasWidgetChoicePanel[];
+    alerts: readonly PlayCanvasWidgetAlertModel[];
+}
+/** Generic input events forwarded by the host; product behavior is selected by the controller. */
+export type PlayCanvasWidgetControllerInput = {
+    type: 'activate';
+    actionId: string;
+} | {
+    type: 'select';
+    panelId: string;
+    value: string;
+} | {
+    type: 'canvas';
+    gesture: 'click' | 'double-click' | 'hover';
+    clientX: number;
+    clientY: number;
+} | {
+    type: 'keyboard';
+    key: string;
+} | {
+    type: 'camera-drag';
+    deltaX: number;
+    deltaY: number;
+} | {
+    type: 'dismiss-alert';
+    alertId: string;
+};
+/** External-store controller implemented by a versioned product adapter. */
+export interface PlayCanvasWidgetController {
+    getSnapshot(): PlayCanvasWidgetViewModel;
+    subscribe(listener: () => void): () => void;
+    dispatch(input: PlayCanvasWidgetControllerInput): void;
+}
+export type PlayCanvasWidgetQueryKeyPart = string | number | boolean | null;
+/** Authenticated runtime API request. The platform binds it to the current application origin. */
+export interface PlayCanvasWidgetApiRequest {
+    method: 'GET' | 'POST';
+    path: string;
+    query?: Readonly<Record<string, string | number | boolean>>;
+    body?: unknown;
+    idempotencyKey?: string;
+}
+/** Narrow authenticated data and cache capabilities available to product controllers. */
+export interface PlayCanvasWidgetDataClient {
+    request(request: PlayCanvasWidgetApiRequest, signal?: AbortSignal): Promise<unknown>;
+    invalidateQueryFamily(key: readonly PlayCanvasWidgetQueryKeyPart[]): Promise<void>;
+}
+export interface PlayCanvasWidgetHostCapabilities {
+    /** Omitted for anonymous/public runtimes. */
+    data?: PlayCanvasWidgetDataClient;
+    createUuidV7(): string;
+}
+export type PlayCanvasWidgetRealtimeStatus = 'connecting' | 'connected' | 'reconnecting' | 'restored' | 'disconnected' | 'failed_reconnect' | 'unavailable' | 'unauthorized' | 'room_full' | 'version_mismatch';
 /**
  * Narrow bridge exposed by the runtime widget to a published PlayCanvas
  * script. The room, sequence allocation and DOM input remain widget-owned.
@@ -37,6 +149,59 @@ export interface PlayCanvasSceneObjectConfig {
 /** Product-neutral scene projection consumed by the authoritative runtime host. */
 export interface PlayCanvasRuntimeSceneConfig {
     objects?: readonly PlayCanvasSceneObjectConfig[];
+}
+/** Runtime projection returned by the trusted product adapter for opaque product input. */
+export interface PlayCanvasBrowserRuntimeProjection {
+    sceneObjects: readonly PlayCanvasSceneObjectConfig[];
+    controlledObjectId?: string;
+    targetObjectId?: string;
+    sceneConfig?: {
+        intentDistance?: number;
+        cruiseSpeed?: number;
+    };
+    sceneAvailable: boolean;
+    /** Product-owned settings stay opaque to Platformo. */
+    productConfiguration: unknown;
+    attachManifestScripts: boolean;
+    realtimeEnabled: boolean;
+    requiresRuntimeModule?: boolean;
+}
+export interface PlayCanvasBrowserRuntimeProjectionInput {
+    source: 'manifest' | 'module';
+    value: unknown;
+}
+/** Typed host input for a browser product adapter; product data remains opaque. */
+export interface PlayCanvasBrowserAdapterOptions {
+    applicationId?: string;
+    apiBaseUrl: string;
+    canControlScene: boolean;
+    currentWorkspaceId?: string | null;
+    objectCollectionId?: string | null;
+    moduleCodename: string | null;
+    runtimeAccessMode: 'member' | 'public';
+    widgetId?: string;
+    sceneObjects: readonly PlayCanvasSceneObjectConfig[];
+    controlledObjectId: string;
+    targetObjectId?: string;
+    sceneConfig?: {
+        intentDistance?: number;
+        cruiseSpeed?: number;
+    };
+    productConfiguration: unknown;
+    attachManifestScripts: boolean;
+    realtimeEnabled: boolean;
+    requiresRuntimeModule: boolean;
+    widgetCapabilities: PlayCanvasWidgetHostCapabilities;
+    onRealtimeStatus?(status: PlayCanvasWidgetRealtimeStatus): void;
+    onParticipantSummary?(summary: PlayCanvasParticipantSummary): void;
+    onLocalShipAssigned?(assigned: boolean): void;
+}
+export type PlayCanvasBrowserProductAdapterManifest = Omit<PlayCanvasBrowserAdapterDescriptor, 'artifactHash'>;
+/** Product runtime surface consumed by the platform host after artifact verification. */
+export interface PlayCanvasBrowserProductRuntimeAdapter<CanvasSurface = object, ContainerSurface = object> {
+    readonly descriptor: PlayCanvasBrowserProductAdapterManifest;
+    projectRuntimeConfiguration(input: PlayCanvasBrowserRuntimeProjectionInput): PlayCanvasBrowserRuntimeProjection;
+    createHostAdapter(options: PlayCanvasBrowserAdapterOptions): PlayCanvasHostAdapter<CanvasSurface, ContainerSurface>;
 }
 /** Product adapter seam for converting verified manifest metadata into a host scene projection. */
 export interface PlayCanvasRuntimeSceneResolver {
@@ -107,7 +272,7 @@ export interface PlayCanvasScriptEntity {
 /** Version checked before the host allocates an engine resource for an adapter. */
 export declare const PLAYCANVAS_HOST_CONTRACT_VERSION: 2;
 /** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
-export declare const BROWSER_ADAPTER_ABI_VERSION: 1;
+export declare const BROWSER_ADAPTER_ABI_VERSION: 2;
 /** Product-neutral lifecycle seam; product policy and UI stay outside this package. */
 export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface = object> {
     readonly contractVersion: typeof PLAYCANVAS_HOST_CONTRACT_VERSION;
@@ -115,7 +280,7 @@ export interface PlayCanvasHostAdapter<CanvasSurface = object, ContainerSurface 
 }
 /** Compatibility metadata required to identify and verify a browser adapter artifact. */
 export declare const playCanvasBrowserAdapterDescriptorSchema: z.ZodObject<{
-    adapterAbiVersion: z.ZodLiteral<1>;
+    adapterAbiVersion: z.ZodLiteral<2>;
     productId: z.ZodString;
     productVersion: z.ZodString;
     protocolVersion: z.ZodNumber;
@@ -138,6 +303,7 @@ export interface PlayCanvasHostAdapterContext<CanvasSurface = object, ContainerS
 export interface PlayCanvasHostAdapterMount {
     entities: Map<string, PlayCanvasScriptEntity>;
     hostBridge?: PlayCanvasHostBridge;
+    widgetController?: PlayCanvasWidgetController;
     /** Completes product-specific asynchronous readiness, such as a room join. */
     ready?: Promise<void>;
     onResize?(size: {

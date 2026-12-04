@@ -2,7 +2,7 @@ import { z } from 'zod';
 /** Version checked before the host allocates an engine resource for an adapter. */
 export const PLAYCANVAS_HOST_CONTRACT_VERSION = 2;
 /** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
-export const BROWSER_ADAPTER_ABI_VERSION = 1;
+export const BROWSER_ADAPTER_ABI_VERSION = 2;
 /** Compatibility metadata required to identify and verify a browser adapter artifact. */
 export const playCanvasBrowserAdapterDescriptorSchema = z
     .object({

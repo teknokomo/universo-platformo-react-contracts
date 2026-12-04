@@ -58,7 +58,7 @@ describe('consumer package exports', () => {
     expect(require(`${packageName}/extension-sdk/apis/http`)).toEqual({})
     expect(require(`${packageName}/modules/compilation`).MODULE_ROLES).toEqual(['module', 'lifecycle', 'widget', 'library'])
     expect(hostExports.PLAYCANVAS_HOST_CONTRACT_VERSION).toBe(2)
-    expect(hostExports.BROWSER_ADAPTER_ABI_VERSION).toBe(1)
+    expect(hostExports.BROWSER_ADAPTER_ABI_VERSION).toBe(2)
     expect(hostExports.playCanvasBrowserAdapterDescriptorSchema).toBeTypeOf('object')
     expect(require(`${packageName}/database`)).toEqual({})
   })
@@ -78,7 +78,7 @@ describe('consumer package exports', () => {
             if (decorators.AtClient.length !== 0 || Object.keys(http).length !== 0) throw new Error('SDK subpath mismatch')
             if (compilation.MODULE_ROLES.length !== 4) throw new Error('compilation constants missing')
             if (host.PLAYCANVAS_HOST_CONTRACT_VERSION !== 2) throw new Error('host contract version mismatch')
-            if (host.BROWSER_ADAPTER_ABI_VERSION !== 1) throw new Error('browser adapter ABI version missing')
+            if (host.BROWSER_ADAPTER_ABI_VERSION !== 2) throw new Error('browser adapter ABI version missing')
             if (typeof host.playCanvasBrowserAdapterDescriptorSchema.parse !== 'function') throw new Error('browser adapter schema missing')
             if ('mmoommRuntimeSceneSchema' in root) throw new Error('product-specific export leaked')
         `

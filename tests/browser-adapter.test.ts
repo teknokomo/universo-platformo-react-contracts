@@ -5,7 +5,11 @@ import {
   playCanvasBrowserAdapterDescriptorSchema,
   type BrowserAdapter,
   type PlayCanvasBrowserAdapterDescriptor,
+  type PlayCanvasBrowserAdapterOptions,
+  type PlayCanvasBrowserProductRuntimeAdapter,
   type PlayCanvasHostAdapterContext,
+  type PlayCanvasWidgetController,
+  type PlayCanvasWidgetViewModel,
   type PlayCanvasRuntimeRoomCapabilities,
   type PlayCanvasRuntimeRoomClient,
   type PlayCanvasRuntimeRoomContext,
@@ -50,12 +54,90 @@ describe('neutral browser adapter ABI', () => {
       }
     }
 
-    expect(BROWSER_ADAPTER_ABI_VERSION).toBe(1)
-    expectTypeOf(descriptor.adapterAbiVersion).toEqualTypeOf<1>()
+    expect(BROWSER_ADAPTER_ABI_VERSION).toBe(2)
+    expectTypeOf(descriptor.adapterAbiVersion).toEqualTypeOf<2>()
     expect(descriptor.artifactHash).toMatch(/^[a-f0-9]{64}$/)
     expect(playCanvasBrowserAdapterDescriptorSchema.parse(descriptor)).toEqual(descriptor)
     expect(adapter.descriptor).toEqual(descriptor)
     expect(adapter.mount({ app: {}, engine: {}, canvas: {}, container: {} }).entities).toEqual(new Map())
+  })
+
+  it('provides typed product projections, host capabilities, and a generic widget controller', () => {
+    const viewModel: PlayCanvasWidgetViewModel = {
+      status: {
+        id: 'ready',
+        message: { key: 'runtime.ready', defaultValue: 'Ready' },
+        tone: 'success'
+      },
+      participants: { total: 1, remote: 0 },
+      showViewOnly: false,
+      actions: [
+        {
+          id: 'open-economy',
+          label: { key: 'runtime.openEconomy', defaultValue: 'Open details' },
+          icon: 'dialog',
+          disabled: false,
+          dialogId: 'economy'
+        }
+      ],
+      hud: { visible: true, items: [] },
+      panels: [],
+      alerts: []
+    }
+    const controller: PlayCanvasWidgetController = {
+      getSnapshot: () => viewModel,
+      subscribe: () => () => undefined,
+      dispatch: (input) => {
+        expect(input).toEqual({ type: 'activate', actionId: 'open-economy' })
+      }
+    }
+    const options: PlayCanvasBrowserAdapterOptions = {
+      apiBaseUrl: '/api/v1',
+      canControlScene: false,
+      moduleCodename: null,
+      runtimeAccessMode: 'public',
+      sceneObjects: [],
+      controlledObjectId: 'scene-root',
+      productConfiguration: { opaque: true },
+      attachManifestScripts: false,
+      realtimeEnabled: false,
+      requiresRuntimeModule: false,
+      widgetCapabilities: { createUuidV7: () => 'uuid-v7' }
+    }
+    const productAdapter: PlayCanvasBrowserProductRuntimeAdapter = {
+      descriptor: {
+        adapterAbiVersion: BROWSER_ADAPTER_ABI_VERSION,
+        productId: 'example-product',
+        productVersion: '1.2.3',
+        protocolVersion: 2,
+        schemaFingerprint: 'schema-fingerprint-v1'
+      },
+      projectRuntimeConfiguration: ({ source }) => ({
+        sceneObjects: [],
+        sceneAvailable: true,
+        productConfiguration: source,
+        attachManifestScripts: false,
+        realtimeEnabled: false,
+        requiresRuntimeModule: false
+      }),
+      createHostAdapter: (receivedOptions) => {
+        expectTypeOf(receivedOptions).toEqualTypeOf<PlayCanvasBrowserAdapterOptions>()
+        expect(receivedOptions).toBe(options)
+        return {
+          contractVersion: PLAYCANVAS_HOST_CONTRACT_VERSION,
+          mount: () => ({ entities: new Map(), widgetController: controller })
+        }
+      }
+    }
+
+    expect(productAdapter.projectRuntimeConfiguration({ source: 'manifest', value: {} })).toMatchObject({
+      productConfiguration: 'manifest',
+      attachManifestScripts: false
+    })
+    controller.dispatch({ type: 'activate', actionId: 'open-economy' })
+    expect(productAdapter.createHostAdapter(options).mount({ app: {}, engine: {}, canvas: {}, container: {} }).widgetController).toBe(
+      controller
+    )
   })
 
   it('keeps product manifest parsing behind a neutral runtime-scene resolver', () => {
@@ -79,7 +161,7 @@ describe('neutral browser adapter ABI', () => {
   })
 
   it('rejects unsupported ABI versions, malformed hashes, and unknown descriptor fields', () => {
-    expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, adapterAbiVersion: 2 }).success).toBe(false)
+    expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, adapterAbiVersion: 1 }).success).toBe(false)
     expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, artifactHash: 'not-a-sha256' }).success).toBe(false)
     expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, unexpected: true }).success).toBe(false)
   })

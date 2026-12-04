@@ -5,7 +5,7 @@ const zod_1 = require("zod");
 /** Version checked before the host allocates an engine resource for an adapter. */
 exports.PLAYCANVAS_HOST_CONTRACT_VERSION = 2;
 /** Current version of the neutral browser adapter descriptor and lifecycle ABI. */
-exports.BROWSER_ADAPTER_ABI_VERSION = 1;
+exports.BROWSER_ADAPTER_ABI_VERSION = 2;
 /** Compatibility metadata required to identify and verify a browser adapter artifact. */
 exports.playCanvasBrowserAdapterDescriptorSchema = zod_1.z
     .object({
