@@ -220,7 +220,7 @@ describe('neutral browser adapter ABI', () => {
   })
 
   it('rejects unsupported ABI versions, malformed hashes, and unknown descriptor fields', () => {
-    expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, adapterAbiVersion: 1 }).success).toBe(false)
+    expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, adapterAbiVersion: 2 }).success).toBe(false)
     expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, artifactHash: 'not-a-sha256' }).success).toBe(false)
     expect(playCanvasBrowserAdapterDescriptorSchema.safeParse({ ...descriptor, unexpected: true }).success).toBe(false)
   })
