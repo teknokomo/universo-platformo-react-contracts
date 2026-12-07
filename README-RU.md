@@ -1,6 +1,6 @@
 # @teknokomo/platformo-react-contracts
 
-Потребительские контракты Universo MMOOMM PlayCanvas и Platformo. Версия `0.1.0` содержит только нейтральную поверхность Phase 1A extraction и поставляет prebuilt CommonJS, ESM и TypeScript declarations.
+Потребительские контракты Universo MMOOMM PlayCanvas и Platformo. Версия `0.1.0` содержит нейтральную extraction-поверхность и дополнительные контракты source-lock, композиции публикаций, suite-архива, renderer metadata и UI-extension; поставляются prebuilt CommonJS, ESM и TypeScript declarations.
 
 ## Область
 
@@ -9,8 +9,36 @@
 - `DbExecutor` и `SqlQueryable` без реализаций БД.
 - Extension SDK authoring types, decorators, base classes, widget contracts и host API interfaces.
 - Module и PlayCanvas script compilation input/output types.
+- Ограниченные runtime command envelopes и универсальные канонизируемые descriptors runtime-схем.
+- Ограниченные server-only envelopes событий PlayCanvas runtime.
+- Строгие сериализуемые published-source locks с неизменяемыми revision, безопасными относительными путями и SHA-256 file digest.
+- Multi-source locks композиции публикаций с точными неизменяемыми publication revision и hash, замкнутыми dependency graph, детерминированным dependency-first порядком, порядком connector, состоянием доступа и политикой pinned или track.
+- Явные контракты связей metahub source для read-only linked источников и семантики detached copy или fork только через preview/merge, с remapping идентификаторов UUID v7.
+- Manifest suite-архива с независимой версией архива, верхнеуровневыми source locks, точными dependency locks и корнями metahub, явными composition locks приложений, состояниями категорий данных, ограничениями файлов, безопасными путями, revision артефактов и SHA-256 каждого файла. Схема manifest не разбирает ZIP и не выполняет авторизацию.
+- Renderer metadata и UI-extension manifests с локализованными labels, поддерживаемыми slots, возможностями отображения, metadata совместимости и optional declarations host-сервисов.
+- Необязательный аутентифицированный Ringo messaging client, внедряемый host для PlayCanvas, с ограниченными provider/conversation/message DTO. Workspace и sender identity и credentials остаются у host.
 
-MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, compiler/runtime implementations, SQL helpers и Platformo storage/auth/UI packages намеренно исключены. Runtime manifest `metadata` остаётся открытым нейтральным JSON object; package не интерпретирует product-specific keys.
+Эти metadata-контракты только описывают данные и не предоставляют identity, authorization или доступ к данным. Реализации renderer и UI-компоненты находятся вне package. MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, compiler/runtime implementations, SQL helpers и Platformo storage/auth/UI packages намеренно исключены. Runtime manifest `metadata` остаётся открытым нейтральным JSON object; package не интерпретирует product-specific keys.
+
+## Композиция публикаций и связи источников
+
+`PublishedMetahubSourceGraphLock` закрепляет каждый источник через UUID v7 source, metahub, publication и publication-version, namespace, owner, точный SHA-256 snapshot и точные dependency locks. Корни задают полный набор включённых зависимостей. Отсутствующие или несовпадающие ревизии зависимостей, циклы, повторяющиеся namespaces и недостижимые source records отклоняются.
+
+`PublicationCompositionLock` добавляет connector/link origin и порядок, состояние доступа к источнику и политику обновления `pinned` или `track`. Нормализация возвращает детерминированный dependency-first порядок. Сам lock всегда содержит точную неизменяемую ревизию; `track` задаёт политику для последующего явного обновления lock, а не плавающую ревизию. Пустой lock с `null` для default-layout link обозначает независимое приложение.
+
+`metahubSourceRelationshipSchema` различает `linked`, `copy` и `fork`. Linked-источники доступны только для чтения и могут быть pinned или tracked. Copy отделяется от источника; fork принимает upstream-изменения только через явный preview и merge. Copy и fork используют новые UUID v7. Перед применением consumer обязан сверить mapping со всеми идентификаторами точного snapshot; схема дополнительно проверяет metahub IDs из source graph.
+
+## Manifest suite-архива
+
+`suiteArchiveManifestSchema` версионирует архив независимо от версий metahub schema и template. Manifest содержит `sourceLocks`, точные source records в `metahubs`, `metahubRootSourceIds`, а также `sourceKind` и полный `sourceCompositionLock` каждого приложения. Для независимого приложения передаётся явный пустой composition lock; приложение из публикации должно включать точные источники. Состояния категорий явно различают пустые, исключённые и содержащие данные категории. Контракт описывает только manifest и digest файлов; разбор байтов архива, авторизация и политика импорта принадлежат host.
+
+## Необязательный PlayCanvas Ringo client
+
+Framework-neutral capability импортируется из `@teknokomo/platformo-react-contracts/playcanvas/ringo`. Основные API: `PlayCanvasRingoClient`, DTO `PlayCanvasRingoProvider`, `PlayCanvasRingoConversation`, `PlayCanvasRingoMessage` и `PlayCanvasRingoPage<T>`. Клиент предоставляет `listProviders`, `listConversations`, `listMessages`, `createConversation` и `sendMessage`. Список providers сохраняет массивный формат backend; conversations и messages возвращаются страницами `{ items, nextCursor }`.
+
+Входные данные повторяют Platformo Ringo routes: cursor, limit и необязательный locale `en`/`ru`; `providerApplicationId` при создании conversation; `conversationId`, `content` и UUID v7 `idempotencyKey` при отправке. Trusted host задаёт приложение, authenticated actor и workspace, преобразует ключ в заголовок `Idempotency-Key` и отправляет в теле сообщения только `{ content }`. Контракт browser client не содержит actor/user/workspace identity и token полей; resource IDs, необходимые для операций с provider и conversation, сохраняются. Host преобразует backend `senderId` в `sender: 'self' | 'other'`, удаляет `senderName` и workspace IDs, сохраняя display labels provider и conversation. Массив provider и страницы conversations/messages ограничены 100 элементами.
+
+UI extension может объявить `optionalHostServices: ['ringo.messaging.v1']`; `UiExtensionRuntimeContext.ringo` необязателен, поскольку host может не предоставлять capability. Declaration не выдаёт разрешений и не гарантирует наличие сервиса. В этом package нет Ringo panel или product-specific UI model.
 
 ## Установка
 
@@ -24,11 +52,11 @@ MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, co
 }
 ```
 
-У package нет `prepare`, `preinstall` или `postinstall`. Consumers используют закоммиченный `dist/` и не запускают TypeScript build при установке. Zod — точная runtime dependency (`4.6.7`) для потребителей PlayCanvas schemas.
+У package нет `prepare`, `preinstall` или `postinstall`. Consumers используют закоммиченный `dist/` и не запускают TypeScript build при установке. Zod — точная runtime dependency (`4.6.7`) для потребителей экспортируемых schemas.
 
 ## Browser adapter ABI
 
-Контракт `./playcanvas/host` предоставляет точный namespace PlayCanvas engine, принадлежащий host, как непрозрачное поле `engine: object` в `PlayCanvasHostAdapterContext`. Версия этого host contract — `2`. Нейтральный `PlayCanvasBrowserAdapterDescriptor` содержит версию ABI adapter, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint` и SHA-256 `artifactHash` в виде 64-символьной hex-строки в нижнем регистре. Для проверки недоверенных descriptor данных экспортируется строгая `playCanvasBrowserAdapterDescriptorSchema`: она отклоняет неизвестные поля и некорректные хеши. `BrowserAdapter` объединяет проверенный descriptor с lifecycle host adapter. Версия ABI adapter меняется независимо от host contract и не меняет project, runtime-manifest, metahub или template schemas.
+Контракт `./playcanvas/host` предоставляет точный namespace PlayCanvas engine, принадлежащий host, как непрозрачное поле `engine: object` в `PlayCanvasHostAdapterContext`. Версия этого host contract — `3`. Нейтральный `PlayCanvasBrowserAdapterDescriptor` содержит версию ABI adapter, `productId`, `productVersion`, `protocolVersion`, `schemaFingerprint` и SHA-256 `artifactHash` в виде 64-символьной hex-строки в нижнем регистре. Для проверки недоверенных descriptor данных экспортируется строгая `playCanvasBrowserAdapterDescriptorSchema`: она отклоняет неизвестные поля и некорректные хеши. `BrowserAdapter` объединяет проверенный descriptor с lifecycle host adapter. Версия ABI adapter меняется независимо от host contract и не меняет project, runtime-manifest, metahub или template schemas.
 
 ## Проекция runtime-сцены
 
@@ -40,7 +68,15 @@ MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, co
 
 Код продукта может реализовать `PlayCanvasRuntimeRoomIdentityResolver`, чтобы преобразовать непрозрачный `productConfiguration` в стабильную конфигурацию идентичности комнаты. Platformo получает только результат resolver и не должен знать product-specific keys.
 
-DTO авторизованного участника `PlayCanvasRuntimeRoomClient` содержит только `sessionId`, nullable `userId` и `displayName`, `canControl` и функцию `send`. Политика задаёт hooks создания, входа, потери соединения, переподключения, выхода, сообщения, такта и завершения; hooks входа, потери соединения, переподключения, выхода и сообщения могут быть асинхронными. Типы сообщений — произвольные строки с непрозрачными payload, поэтому host не интерпретирует продуктовые сообщения. `resolveParticipantContext` возвращает непрозрачное значение, принадлежащее продукту, либо `null`; host не анализирует его структуру. Browser bridge также передаёт произвольные имена сообщений и непрозрачные payload. Пакет задаёт только ABI: реализация runtime-комнаты и изменения сохранённой схемы или её версии не добавляются.
+## Runtime command и schema-контракты
+
+Root export предоставляет `createRuntimeCommandEnvelopeSchema` и `parseRuntimeCommandEnvelope` для ограниченного browser input. Запрос содержит строгий UUID v7 `operationId`, общий scope `runtime` или `session`, имя команды из allowlist host и ограниченный JSON payload; command и result JSON ограничены 16 KiB. `parseRuntimeCommandResult` проверяет ответы accepted, completed и rejected. Поля identity, workspace, role, permissions, control и product revision запрещены; сервер передаёт отдельный `AuthorizedRuntimeCommandContext` только после authentication и authorization. Существующий `PlayCanvasWidgetDataClient` остаётся API для authenticated HTTP-запросов и query cache.
+
+`RuntimeSchemaDescriptor` использует нейтральное дерево схем с лимитом 64 KiB. `canonicalRuntimeJson(descriptor)` рекурсивно сортирует ключи объектов и сохраняет порядок массивов. Например, ключ точного совпадения схемы — `{ schemaId, schemaVersion, fingerprint }`, где `fingerprint` — lowercase SHA-256 от UTF-8 canonical JSON. Одинаковые ключи означают одинаковый descriptor; для разных версий host может применять отдельные правила совместимости. Версия формата descriptor и fingerprint не меняют версии metahub или template schemas.
+
+`PlayCanvasRuntimeRoomPolicy.onHostEvent` — необязательный server-only hook, отдельный от `onMessage`. Строгий envelope `PlayCanvasRuntimeHostEvent` содержит `contractVersion: 1`, canonical UUID v7 `operationId`, ограниченные canonical-имена `eventType` и `aggregateType`, непустой `aggregateId` с лимитом 128 символов, RFC 3339 UTC `occurredAt` с окончанием `Z` и plain JSON object payload размером до 16 KiB. `parsePlayCanvasRuntimeHostEvent` проверяет envelope и отклоняет неизвестные поля верхнего уровня. Нейтральный контракт проверяет формат имени события; product hook обязан отклонять event types и payload shapes, которые явно не поддерживает. Browser client не может вызвать этот hook через `onMessage` или `PlayCanvasHostBridge`.
+
+DTO авторизованного участника `PlayCanvasRuntimeRoomClient` содержит только `sessionId`, nullable `userId` и `displayName`, `canControl` и функцию `send`. Политика задаёт hooks создания, входа, потери соединения, переподключения, выхода, сообщения, события host, такта и завершения; hooks входа, потери соединения, переподключения, выхода, сообщения и события host могут быть асинхронными. Типы сообщений — произвольные строки с непрозрачными payload, поэтому host не интерпретирует продуктовые сообщения. `resolveParticipantContext` возвращает непрозрачное значение, принадлежащее продукту, либо `null`; host не анализирует его структуру. Browser bridge также передаёт произвольные имена сообщений и непрозрачные payload. Пакет задаёт только ABI: реализация runtime-комнаты и изменения сохранённой схемы или её версии не добавляются.
 
 ## Использование
 
@@ -72,18 +108,23 @@ const { AtClient } = require('@teknokomo/platformo-react-contracts/extension-sdk
 
 ## Export map
 
-| Subpath                      | Поверхность                                                              |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `.`                          | Все одобренные exports Phase 1A                                          |
-| `./playcanvas/projects`      | PlayCanvas contracts, schemas, constants и validation helpers            |
-| `./playcanvas/host`          | Host bridge, adapter lifecycle, scene и host contracts                   |
-| `./database`                 | `DbExecutor` и `SqlQueryable`                                            |
-| `./extension-sdk`            | SDK types, decorators, base classes, widget и API contracts              |
-| `./extension-sdk/types`      | Runtime context и metadata types                                         |
-| `./extension-sdk/decorators` | `AtServer`, `AtClient`, `AtServerAndClient`, `OnEvent`                   |
-| `./extension-sdk/apis/*`     | Отдельные records, ledgers, metadata, HTTP, state, log и i18n interfaces |
-| `./modules/compilation`      | Module и script compilation input/output contracts                       |
-| `./package.json`             | Package metadata                                                         |
+| Subpath                      | Поверхность                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `.`                          | Все одобренные нейтральные контракты, включая source locks и renderer/UI metadata |
+| `./playcanvas/projects`      | PlayCanvas contracts, schemas, constants и validation helpers                     |
+| `./playcanvas/host`          | Host bridge, adapter lifecycle, scene и host contracts                            |
+| `./playcanvas/ringo`         | DTO и client для необязательного authenticated host-injected Ringo messaging      |
+| `./database`                 | `DbExecutor` и `SqlQueryable`                                                     |
+| `./extensions`               | Renderer/UI-extension metadata и optional host service declarations               |
+| `./publication`              | Неизменяемые source locks и упорядоченные locks композиции публикаций             |
+| `./archive`                  | Ограниченные контракты manifest suite-архива                                      |
+| `./authoring`                | Нейтральные generator и source relationship contracts linked/copy/fork            |
+| `./extension-sdk`            | SDK types, decorators, base classes, widget и API contracts                       |
+| `./extension-sdk/types`      | Runtime context и metadata types                                                  |
+| `./extension-sdk/decorators` | `AtServer`, `AtClient`, `AtServerAndClient`, `OnEvent`                            |
+| `./extension-sdk/apis/*`     | Отдельные records, ledgers, metadata, HTTP, state, log и i18n interfaces          |
+| `./modules/compilation`      | Module и script compilation input/output contracts                                |
+| `./package.json`             | Package metadata                                                                  |
 
 Каждый code subpath имеет conditional `types`, `import` и `require` targets.
 

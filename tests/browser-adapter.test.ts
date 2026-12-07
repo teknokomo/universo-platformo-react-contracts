@@ -166,6 +166,7 @@ describe('neutral browser adapter ABI', () => {
       },
       projectRuntimeConfiguration: ({ source }) => ({
         sceneObjects: [],
+        controlledObjectId: 'scene-root',
         sceneAvailable: true,
         productConfiguration: source,
         attachManifestScripts: false,

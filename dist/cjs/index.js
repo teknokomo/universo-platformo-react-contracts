@@ -16,6 +16,12 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./playcanvas/projects/index.js"), exports);
 __exportStar(require("./playcanvas/host/index.js"), exports);
+__exportStar(require("./playcanvas/ringo.js"), exports);
 __exportStar(require("./database/index.js"), exports);
 __exportStar(require("./extension-sdk/index.js"), exports);
+__exportStar(require("./extensions/index.js"), exports);
 __exportStar(require("./modules/compilation.js"), exports);
+__exportStar(require("./publication/index.js"), exports);
+__exportStar(require("./archive/index.js"), exports);
+__exportStar(require("./authoring/index.js"), exports);
+__exportStar(require("./runtime/index.js"), exports);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type RuntimeSerializableValue } from '../../runtime/serializable.js';
 /** Neutral three-dimensional value exchanged across the PlayCanvas host boundary. */
 export interface PlayCanvasVector3Like {
     x: number;
@@ -15,6 +16,16 @@ export interface PlayCanvasParticipantSummary {
     total: number;
     remote: number;
 }
+/** A single validated movement command accepted by the platform-owned PlayCanvas host. */
+export type PlayCanvasHostIntent = Readonly<{
+    type: 'stop';
+}> | Readonly<{
+    type: 'move_to_object';
+    objectId: string;
+}> | Readonly<{
+    type: 'move_to_point';
+    target: PlayCanvasVector3Like;
+}>;
 export type PlayCanvasWidgetTextValue = string | number | PlayCanvasWidgetText;
 /** A host-localized message supplied by a product widget controller. */
 export interface PlayCanvasWidgetText {
@@ -230,7 +241,7 @@ export interface PlayCanvasBrowserAdapterOptions {
     runtimeAccessMode: 'member' | 'public';
     widgetId?: string;
     sceneObjects: readonly PlayCanvasSceneObjectConfig[];
-    controlledObjectId: string;
+    controlledObjectId?: string;
     targetObjectId?: string;
     sceneConfig?: {
         intentDistance?: number;
@@ -293,6 +304,36 @@ export interface PlayCanvasRuntimeRoomCapabilities {
     allowReconnection(client: PlayCanvasRuntimeRoomClient, seconds: number): Promise<void>;
     broadcast(messageType: string, payload?: unknown, exceptSessionId?: string): void;
 }
+export declare const PLAYCANVAS_RUNTIME_HOST_EVENT_CONTRACT_VERSION: 1;
+/** Bounded product-neutral event delivered only by the trusted server host. */
+export interface PlayCanvasRuntimeHostEvent {
+    readonly contractVersion: typeof PLAYCANVAS_RUNTIME_HOST_EVENT_CONTRACT_VERSION;
+    readonly operationId: string;
+    readonly eventType: string;
+    readonly aggregateType: string;
+    readonly aggregateId: string;
+    readonly occurredAt: string;
+    readonly payload: Readonly<Record<string, RuntimeSerializableValue>>;
+}
+/** Validates the strict envelope and canonical bounded JSON before a host callback runs. */
+export declare const playCanvasRuntimeHostEventSchema: z.ZodPipe<z.ZodPipe<z.ZodType<unknown, unknown, z.core.$ZodTypeInternals<unknown, unknown>>, z.ZodObject<{
+    contractVersion: z.ZodLiteral<1>;
+    operationId: z.ZodString;
+    eventType: z.ZodString;
+    aggregateType: z.ZodString;
+    aggregateId: z.ZodString;
+    occurredAt: z.ZodString;
+    payload: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+}, z.core.$strict>>, z.ZodTransform<PlayCanvasRuntimeHostEvent, {
+    contractVersion: 1;
+    operationId: string;
+    eventType: string;
+    aggregateType: string;
+    aggregateId: string;
+    occurredAt: string;
+    payload: Record<string, unknown>;
+}>>;
+export declare function parsePlayCanvasRuntimeHostEvent(input: unknown): PlayCanvasRuntimeHostEvent;
 /** Product-owned room rules invoked by the neutral authoritative host. */
 export interface PlayCanvasRuntimeRoomPolicy {
     policyVersion: 1;
@@ -302,6 +343,8 @@ export interface PlayCanvasRuntimeRoomPolicy {
     onReconnect(client: PlayCanvasRuntimeRoomClient): boolean | Promise<boolean>;
     onLeave(client: PlayCanvasRuntimeRoomClient, consented: boolean): void | Promise<void>;
     onMessage(client: PlayCanvasRuntimeRoomClient, messageType: string, payload: unknown): void | Promise<void>;
+    /** Server-only delivery path. This callback is never invoked by browser onMessage. */
+    onHostEvent?(event: PlayCanvasRuntimeHostEvent): void | Promise<void>;
     onTick(deltaMs: number): void;
     onDispose(): void;
     /** Returns product-owned participant context as opaque JSON-compatible data. */

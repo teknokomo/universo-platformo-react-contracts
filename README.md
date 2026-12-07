@@ -1,6 +1,6 @@
 # @teknokomo/platformo-react-contracts
 
-Consumer-safe contracts for Universo MMOOMM PlayCanvas and Platformo. Version `0.1.0` contains only the neutral Phase 1A extraction surface and ships prebuilt CommonJS, ESM, and TypeScript declarations.
+Consumer-safe contracts for Universo MMOOMM PlayCanvas and Platformo. Version `0.1.0` contains the neutral extraction surface and additive source-lock, publication-composition, suite-archive, and renderer/UI-extension metadata contracts; it ships prebuilt CommonJS, ESM, and TypeScript declarations.
 
 ## Scope
 
@@ -9,8 +9,38 @@ Consumer-safe contracts for Universo MMOOMM PlayCanvas and Platformo. Version `0
 - `DbExecutor` and `SqlQueryable` interfaces, without database implementations.
 - Extension SDK authoring types, decorators, base classes, widget contracts, and host API interfaces.
 - Module and PlayCanvas script compilation input/output types.
+- Bounded runtime command envelopes and generic, canonicalizable runtime schema descriptors.
+- Bounded, server-only PlayCanvas runtime host-event envelopes.
+- Strict serializable published-source locks with immutable revisions, safe relative paths, and SHA-256 file digests.
+- Multi-source publication-composition locks with exact immutable publication revisions and hashes, dependency closure, deterministic dependency-first order, connector ordering, access state, and pinned or tracked update policy.
+- Explicit metahub source relationship contracts for read-only linked sources and detached copy or preview-merge-only fork semantics, with UUID v7 identity remapping.
+- Suite archive manifests with independent archive versioning, top-level source locks, exact metahub dependency locks and roots, explicit application composition locks, data-category states, bounded files, safe paths, artifact revisions, and per-file SHA-256 hashes. The manifest schema does not parse ZIP bytes or perform authorization.
+- Renderer metadata and UI-extension manifests with localized labels, supported slots, presentation capabilities, compatibility metadata, and optional host service declarations.
+- An optional, authenticated host-injected PlayCanvas Ringo messaging client with bounded provider, conversation, and message DTOs. Workspace and sender identity fields and credentials stay host-owned.
 
-MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, compiler/runtime implementations, SQL helpers, and Platformo storage/auth/UI packages are intentionally excluded. Runtime manifest `metadata` remains an open neutral JSON object; this package does not interpret product-specific keys.
+These metadata contracts are declarations only; they do not grant identity, authorization, or data access. Renderer implementations and UI components remain outside this package. MMOOMM economy, mining, flight/camera, Visual Linkup Lab, multiplayer policy, compiler/runtime implementations, SQL helpers, and Platformo storage/auth/UI packages are intentionally excluded. Runtime manifest `metadata` remains an open neutral JSON object; this package does not interpret product-specific keys.
+
+## Publication composition and source relationships
+
+`PublishedMetahubSourceGraphLock` pins each source by UUID v7 source, metahub, publication, and publication-version identifiers, namespace, owner, exact snapshot SHA-256, and exact dependency locks. Its roots define the complete included dependency closure. Missing or mismatched dependency revisions, cycles, duplicate namespaces, and unreachable source records fail validation.
+
+`PublicationCompositionLock` adds connector/link origin and order, source access state, and `pinned` or `track` update policy. Normalization returns a deterministic dependency-first source order. The lock itself always records an exact immutable revision; `track` is policy for a later explicit lock update, not a floating revision. An empty lock with a null default-layout link represents an independent application.
+
+`metahubSourceRelationshipSchema` distinguishes `linked`, `copy`, and `fork`. Linked sources are read-only and can be pinned or tracked. Copies are detached; forks accept upstream changes only through an explicit preview-and-merge flow. Copy and fork mappings use fresh UUID v7 targets. A consumer must validate the mapping against every identity in the locked snapshot before applying it; the schema can additionally verify the metahub identities present in the source graph.
+
+## Suite archive manifest
+
+The optional `applicationLinks` array declares suite-internal application links by archive-local `consumerApplicationKey` and `providerApplicationKey`. The current supported capability is `messaging.conversations` at contract version `1`; both distinct endpoint applications must appear in the same manifest, and duplicate declarations are rejected. This additive field keeps `archiveVersion: 1`: earlier version 1 manifests that omit it remain valid and declare no application links. The schema validates declarations only; the host importer resolves keys to targets staged by that import and creates links during its atomic activation.
+
+`suiteArchiveManifestSchema` keeps archive versioning independent from metahub schema and template versions. The manifest carries `sourceLocks`, exact `metahubs` source records, `metahubRootSourceIds`, and each application's `sourceKind` plus complete `sourceCompositionLock`. Independent applications use an explicit empty composition lock; publication-backed applications must include their exact sources. Data categories state explicitly when data is empty, omitted, or present. This contract describes the manifest and file digests only; archive byte parsing, authorization, and import policy belong to the host.
+
+## Optional PlayCanvas Ringo client
+
+Import the framework-neutral capability from `@teknokomo/platformo-react-contracts/playcanvas/ringo`. The principal API is `PlayCanvasRingoClient`, with `PlayCanvasRingoProvider`, `PlayCanvasRingoConversation`, `PlayCanvasRingoMessage`, and `PlayCanvasRingoPage<T>` DTOs. It provides `listProviders`, `listConversations`, `listMessages`, `createConversation`, and `sendMessage`. Provider listing preserves the backend's array response; conversation and message listing use `{ items, nextCursor }` pages.
+
+The client input follows Platformo's Ringo routes: cursors, limits, and optional `en`/`ru` locale; `providerApplicationId` for conversation creation; and `conversationId`, `content`, and a UUID v7 `idempotencyKey` for sending. The trusted host binds the application, authenticated actor, and workspace, maps the idempotency key to the `Idempotency-Key` header, and sends only `{ content }` as the message body. Actor/user/workspace identity and token fields are not part of the browser client contract; resource IDs needed for provider and conversation operations remain. The host projects backend `senderId` to `sender: 'self' | 'other'`, omits `senderName` and workspace IDs, and keeps provider/conversation display names. Provider arrays and conversation/message pages are capped at 100 items.
+
+UI extensions may declare `optionalHostServices: ['ringo.messaging.v1']`; `UiExtensionRuntimeContext.ringo` is optional because a host may not provide the capability. The declaration does not grant permission or guarantee availability. This package defines no Ringo panel or product-specific UI model.
 
 ## Installation
 
@@ -24,7 +54,7 @@ This extraction stage consumes fixed-revision Git dependencies and does not publ
 }
 ```
 
-The package has no `prepare`, `preinstall`, or `postinstall` lifecycle. Consumers use the committed `dist/` output and do not need a TypeScript build step. Zod is an exact runtime dependency (`4.6.7`) for consumers of the PlayCanvas schemas.
+The package has no `prepare`, `preinstall`, or `postinstall` lifecycle. Consumers use the committed `dist/` output and do not need a TypeScript build step. Zod is an exact runtime dependency (`4.6.7`) for consumers of the exported schemas.
 
 ## Browser adapter ABI
 
@@ -38,9 +68,17 @@ Product metadata remains opaque to the neutral contracts package. A trusted prod
 
 `PlayCanvasRuntimeRoomPolicyFactory` is the product-neutral seam for supplying room rules to a trusted server host. The factory receives a verified `PlayCanvasRuntimeRoomContext` (application and scope identity, access mode, optional publication/workspace/configuration identifiers, product compatibility metadata, scene projection, and opaque product configuration) plus `PlayCanvasRuntimeRoomCapabilities`. The host supplies UUIDv7 generation, time, Schema constructors and field registration, state updates, reconnection handling, and broadcasts. Product policy defines its own state shape with those constructors; the contract does not prescribe or serialize host internals.
 
+`PlayCanvasRuntimeRoomPolicy.onHostEvent` is an optional server-only hook, separate from `onMessage`. Its strict `PlayCanvasRuntimeHostEvent` envelope contains `contractVersion: 1`, a canonical UUID v7 `operationId`, bounded canonical `eventType` and `aggregateType` names, a bounded non-empty `aggregateId`, an RFC 3339 UTC `occurredAt` value ending in `Z`, and a plain JSON object payload capped at 16 KiB. `parsePlayCanvasRuntimeHostEvent` validates the envelope and rejects unknown top-level fields. The neutral contract validates event-name syntax; each product hook must reject event types and payload shapes it does not explicitly support. Browser clients cannot invoke this hook through `onMessage` or `PlayCanvasHostBridge`.
+
 Product code can implement `PlayCanvasRuntimeRoomIdentityResolver` to project stable room identity configuration from opaque `productConfiguration`. Platformo receives only the resolver's result and does not need to know product-specific keys.
 
-The authorized `PlayCanvasRuntimeRoomClient` DTO contains only `sessionId`, nullable `userId` and `displayName`, `canControl`, and a `send` function. Policies define create, join, drop, reconnect, leave, message, tick, and dispose hooks; join, drop, reconnect, leave, and message hooks may be asynchronous. Message types are arbitrary strings with opaque payloads, so the host does not interpret product messages. `resolveParticipantContext` returns an opaque product-owned value or `null`; the host does not inspect its shape. The browser bridge likewise transports arbitrary named messages and opaque payloads. This package defines the ABI only and includes no room runtime implementation or persisted schema/version change.
+## Runtime command and schema contracts
+
+The root export provides `createRuntimeCommandEnvelopeSchema` and `parseRuntimeCommandEnvelope` for bounded browser input. Requests contain a strict UUID v7 `operationId`, a generic `runtime` or `session` scope, a host-supported command name, and a bounded JSON payload; command and result JSON is capped at 16 KiB. `parseRuntimeCommandResult` validates accepted, completed, and rejected replies. Identity, workspace, role, permission, control, and product revision fields are rejected; the server supplies `AuthorizedRuntimeCommandContext` separately after authentication and authorization. The existing `PlayCanvasWidgetDataClient` remains the authenticated HTTP and query-cache API.
+
+`RuntimeSchemaDescriptor` uses a product-neutral schema tree capped at 64 KiB. `canonicalRuntimeJson(descriptor)` sorts object keys recursively and preserves array order. For example, an exact compatibility key is `{ schemaId, schemaVersion, fingerprint }`, where `fingerprint` is the lowercase SHA-256 of the canonical JSON's UTF-8 bytes. Equal keys identify the same descriptor; hosts may apply separate compatibility rules for different versions. Descriptor format versioning and fingerprints do not change metahub or template schema versions.
+
+The authorized `PlayCanvasRuntimeRoomClient` DTO contains only `sessionId`, nullable `userId` and `displayName`, `canControl`, and a `send` function. Policies define create, join, drop, reconnect, leave, message, tick, and dispose hooks; join, drop, reconnect, leave, message, and host-event hooks may be asynchronous. Message types are arbitrary strings with opaque payloads, so the host does not interpret product messages. `resolveParticipantContext` returns an opaque product-owned value or `null`; the host does not inspect its shape. The browser bridge likewise transports arbitrary named messages and opaque payloads. This package defines the ABI only and includes no room runtime implementation or persisted schema/version change.
 
 ## Usage
 
@@ -72,18 +110,23 @@ const { AtClient } = require('@teknokomo/platformo-react-contracts/extension-sdk
 
 ## Export map
 
-| Subpath                      | Surface                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| `.`                          | All approved Phase 1A exports                                                |
-| `./playcanvas/projects`      | PlayCanvas contracts, schemas, constants, and validation helpers             |
-| `./playcanvas/host`          | Host bridge, adapter lifecycle, scene and host contracts                     |
-| `./database`                 | `DbExecutor` and `SqlQueryable`                                              |
-| `./extension-sdk`            | SDK types, decorators, base classes, widget and API contracts                |
-| `./extension-sdk/types`      | Runtime context and metadata types                                           |
-| `./extension-sdk/decorators` | `AtServer`, `AtClient`, `AtServerAndClient`, and `OnEvent`                   |
-| `./extension-sdk/apis/*`     | Individual records, ledgers, metadata, HTTP, state, log, and i18n interfaces |
-| `./modules/compilation`      | Module and script compilation input/output contracts                         |
-| `./package.json`             | Package metadata                                                             |
+| Subpath                      | Surface                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `.`                          | All approved neutral contracts, including source locks and renderer/UI metadata |
+| `./playcanvas/projects`      | PlayCanvas contracts, schemas, constants, and validation helpers                |
+| `./playcanvas/host`          | Host bridge, adapter lifecycle, scene and host contracts                        |
+| `./playcanvas/ringo`         | Optional authenticated host-injected Ringo messaging DTOs and client            |
+| `./database`                 | `DbExecutor` and `SqlQueryable`                                                 |
+| `./extensions`               | Renderer and UI-extension metadata, optional host service declarations          |
+| `./publication`              | Immutable source locks and ordered publication-composition locks                |
+| `./archive`                  | Bounded suite-archive manifest contracts                                        |
+| `./authoring`                | Neutral generator and linked/copy/fork source relationship contracts            |
+| `./extension-sdk`            | SDK types, decorators, base classes, widget and API contracts                   |
+| `./extension-sdk/types`      | Runtime context and metadata types                                              |
+| `./extension-sdk/decorators` | `AtServer`, `AtClient`, `AtServerAndClient`, and `OnEvent`                      |
+| `./extension-sdk/apis/*`     | Individual records, ledgers, metadata, HTTP, state, log, and i18n interfaces    |
+| `./modules/compilation`      | Module and script compilation input/output contracts                            |
+| `./package.json`             | Package metadata                                                                |
 
 Every code subpath has conditional `types`, `import`, and `require` targets.
 

@@ -2,7 +2,7 @@
   "name": "@teknokomo/platformo-react-contracts",
   "version": "0.1.0",
   "private": true,
-  "description": "Consumer-safe PlayCanvas, extension SDK, database, and module compilation contracts",
+  "description": "Consumer-safe PlayCanvas, extension SDK, database, publication composition, suite archive, and module contracts",
   "license": "SEE LICENSE IN LICENSE.md",
   "author": "Vladimir Levadnij and Teknokomo",
   "type": "commonjs",
@@ -25,10 +25,35 @@
       "import": "./dist/esm/playcanvas/host/index.mjs",
       "require": "./dist/cjs/playcanvas/host/index.js"
     },
+    "./playcanvas/ringo": {
+      "types": "./dist/types/playcanvas/ringo.d.ts",
+      "import": "./dist/esm/playcanvas/ringo.mjs",
+      "require": "./dist/cjs/playcanvas/ringo.js"
+    },
+    "./extensions": {
+      "types": "./dist/types/extensions/index.d.ts",
+      "import": "./dist/esm/extensions/index.mjs",
+      "require": "./dist/cjs/extensions/index.js"
+    },
     "./database": {
       "types": "./dist/types/database/index.d.ts",
       "import": "./dist/esm/database/index.mjs",
       "require": "./dist/cjs/database/index.js"
+    },
+    "./publication": {
+      "types": "./dist/types/publication/index.d.ts",
+      "import": "./dist/esm/publication/index.mjs",
+      "require": "./dist/cjs/publication/index.js"
+    },
+    "./archive": {
+      "types": "./dist/types/archive/index.d.ts",
+      "import": "./dist/esm/archive/index.mjs",
+      "require": "./dist/cjs/archive/index.js"
+    },
+    "./authoring": {
+      "types": "./dist/types/authoring/index.d.ts",
+      "import": "./dist/esm/authoring/index.mjs",
+      "require": "./dist/cjs/authoring/index.js"
     },
     "./extension-sdk": {
       "types": "./dist/types/extension-sdk/index.d.ts",
