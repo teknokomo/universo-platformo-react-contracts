@@ -15,15 +15,19 @@ export declare const metahubSourceRelationshipSchema: z.ZodDiscriminatedUnion<[z
         sources: z.ZodArray<z.ZodObject<{
             sourceId: z.ZodString;
             namespace: z.ZodString;
-            owner: z.ZodObject<{
-                kind: z.ZodEnum<{
-                    user: "user";
-                    workspace: "workspace";
-                    organization: "organization";
-                    platform: "platform";
-                }>;
+            owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"user">;
                 id: z.ZodString;
-            }, z.core.$strict>;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"workspace">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"organization">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"platform">;
+                id: z.ZodString;
+            }, z.core.$strict>], "kind">;
             sourceMetahubId: z.ZodString;
             publicationId: z.ZodString;
             publicationVersionId: z.ZodString;
@@ -53,15 +57,19 @@ export declare const metahubSourceRelationshipSchema: z.ZodDiscriminatedUnion<[z
         sources: z.ZodArray<z.ZodObject<{
             sourceId: z.ZodString;
             namespace: z.ZodString;
-            owner: z.ZodObject<{
-                kind: z.ZodEnum<{
-                    user: "user";
-                    workspace: "workspace";
-                    organization: "organization";
-                    platform: "platform";
-                }>;
+            owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"user">;
                 id: z.ZodString;
-            }, z.core.$strict>;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"workspace">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"organization">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"platform">;
+                id: z.ZodString;
+            }, z.core.$strict>], "kind">;
             sourceMetahubId: z.ZodString;
             publicationId: z.ZodString;
             publicationVersionId: z.ZodString;
@@ -92,15 +100,19 @@ export declare const metahubSourceRelationshipSchema: z.ZodDiscriminatedUnion<[z
         sources: z.ZodArray<z.ZodObject<{
             sourceId: z.ZodString;
             namespace: z.ZodString;
-            owner: z.ZodObject<{
-                kind: z.ZodEnum<{
-                    user: "user";
-                    workspace: "workspace";
-                    organization: "organization";
-                    platform: "platform";
-                }>;
+            owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"user">;
                 id: z.ZodString;
-            }, z.core.$strict>;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"workspace">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"organization">;
+                id: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"platform">;
+                id: z.ZodString;
+            }, z.core.$strict>], "kind">;
             sourceMetahubId: z.ZodString;
             publicationId: z.ZodString;
             publicationVersionId: z.ZodString;

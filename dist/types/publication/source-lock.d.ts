@@ -3,15 +3,19 @@ export declare const PUBLISHED_SOURCE_LOCK_SCHEMA_VERSION: 1;
 export declare const PUBLISHED_METAHUB_SOURCE_GRAPH_LOCK_SCHEMA_VERSION: 1;
 export declare const uuidV7IdentifierSchema: z.ZodString;
 export declare const publishedMetahubNamespaceSchema: z.ZodString;
-export declare const publishedMetahubOwnerSchema: z.ZodObject<{
-    kind: z.ZodEnum<{
-        user: "user";
-        workspace: "workspace";
-        organization: "organization";
-        platform: "platform";
-    }>;
+export declare const publishedMetahubOwnerSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    kind: z.ZodLiteral<"user">;
     id: z.ZodString;
-}, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    kind: z.ZodLiteral<"workspace">;
+    id: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    kind: z.ZodLiteral<"organization">;
+    id: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    kind: z.ZodLiteral<"platform">;
+    id: z.ZodString;
+}, z.core.$strict>], "kind">;
 export declare const publishedMetahubDependencyLockSchema: z.ZodObject<{
     sourceId: z.ZodString;
     namespace: z.ZodString;
@@ -25,15 +29,19 @@ export declare const publishedMetahubDependencyLockSchema: z.ZodObject<{
 export declare const publishedMetahubSourceLockBaseSchema: z.ZodObject<{
     sourceId: z.ZodString;
     namespace: z.ZodString;
-    owner: z.ZodObject<{
-        kind: z.ZodEnum<{
-            user: "user";
-            workspace: "workspace";
-            organization: "organization";
-            platform: "platform";
-        }>;
+    owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"user">;
         id: z.ZodString;
-    }, z.core.$strict>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"workspace">;
+        id: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"organization">;
+        id: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"platform">;
+        id: z.ZodString;
+    }, z.core.$strict>], "kind">;
     sourceMetahubId: z.ZodString;
     publicationId: z.ZodString;
     publicationVersionId: z.ZodString;
@@ -51,15 +59,19 @@ export declare const publishedMetahubSourceLockBaseSchema: z.ZodObject<{
 export declare const publishedMetahubSourceLockSchema: z.ZodObject<{
     sourceId: z.ZodString;
     namespace: z.ZodString;
-    owner: z.ZodObject<{
-        kind: z.ZodEnum<{
-            user: "user";
-            workspace: "workspace";
-            organization: "organization";
-            platform: "platform";
-        }>;
+    owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"user">;
         id: z.ZodString;
-    }, z.core.$strict>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"workspace">;
+        id: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"organization">;
+        id: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"platform">;
+        id: z.ZodString;
+    }, z.core.$strict>], "kind">;
     sourceMetahubId: z.ZodString;
     publicationId: z.ZodString;
     publicationVersionId: z.ZodString;
@@ -80,15 +92,19 @@ export declare const publishedMetahubSourceGraphLockSchema: z.ZodObject<{
     sources: z.ZodArray<z.ZodObject<{
         sourceId: z.ZodString;
         namespace: z.ZodString;
-        owner: z.ZodObject<{
-            kind: z.ZodEnum<{
-                user: "user";
-                workspace: "workspace";
-                organization: "organization";
-                platform: "platform";
-            }>;
+        owner: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"user">;
             id: z.ZodString;
-        }, z.core.$strict>;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"workspace">;
+            id: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"organization">;
+            id: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"platform">;
+            id: z.ZodString;
+        }, z.core.$strict>], "kind">;
         sourceMetahubId: z.ZodString;
         publicationId: z.ZodString;
         publicationVersionId: z.ZodString;

@@ -5,19 +5,21 @@ export const PUBLISHED_SOURCE_LOCK_SCHEMA_VERSION = 1;
 export const PUBLISHED_METAHUB_SOURCE_GRAPH_LOCK_SCHEMA_VERSION = 1;
 const gitRevisionSchema = z.string().regex(/^[a-f0-9]{40}(?![\s\S])/);
 const sha256DigestSchema = z.string().regex(/^[a-f0-9]{64}(?![\s\S])/);
+const CANONICAL_UUID_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$(?![\s\S])/u;
 const UUID_V7_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$(?![\s\S])/u;
 export const uuidV7IdentifierSchema = z.string().regex(UUID_V7_PATTERN, 'Expected a canonical UUID v7 identifier');
+const canonicalUuidIdentifierSchema = z.string().regex(CANONICAL_UUID_PATTERN, 'Expected a canonical UUID identifier');
 export const publishedMetahubNamespaceSchema = z
     .string()
     .min(1)
     .max(96)
     .regex(/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\s\S])/u, 'Expected a canonical lowercase source namespace');
-export const publishedMetahubOwnerSchema = z
-    .object({
-    kind: z.enum(['user', 'workspace', 'organization', 'platform']),
-    id: uuidV7IdentifierSchema
-})
-    .strict();
+export const publishedMetahubOwnerSchema = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('user'), id: canonicalUuidIdentifierSchema }).strict(),
+    z.object({ kind: z.literal('workspace'), id: uuidV7IdentifierSchema }).strict(),
+    z.object({ kind: z.literal('organization'), id: uuidV7IdentifierSchema }).strict(),
+    z.object({ kind: z.literal('platform'), id: uuidV7IdentifierSchema }).strict()
+]);
 export const publishedMetahubDependencyLockSchema = z
     .object({
     sourceId: uuidV7IdentifierSchema,

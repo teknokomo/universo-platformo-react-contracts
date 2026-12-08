@@ -47,6 +47,22 @@ describe('published metahub source graph locks', () => {
     expect(publishedMetahubSourceGraphLockSchema.parse(graph)).toEqual(graph)
   })
 
+  it('accepts canonical external user UUIDs while keeping managed owners on UUID v7', () => {
+    const externalUserId = '123e4567-e89b-42d3-a456-426614174000'
+    expect(
+      publishedMetahubSourceGraphLockSchema.safeParse({
+        ...graph,
+        sources: [{ ...rootSource, owner: { kind: 'user', id: externalUserId } }, dependencySource]
+      }).success
+    ).toBe(true)
+    expect(
+      publishedMetahubSourceGraphLockSchema.safeParse({
+        ...graph,
+        sources: [{ ...rootSource, owner: { kind: 'workspace', id: externalUserId } }, dependencySource]
+      }).success
+    ).toBe(false)
+  })
+
   it('rejects missing or mismatched exact dependency locks and unreachable sources', () => {
     expect(publishedMetahubSourceGraphLockSchema.safeParse({ ...graph, sources: [rootSource] }).success).toBe(false)
     expect(

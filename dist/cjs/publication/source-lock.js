@@ -8,19 +8,21 @@ exports.PUBLISHED_SOURCE_LOCK_SCHEMA_VERSION = 1;
 exports.PUBLISHED_METAHUB_SOURCE_GRAPH_LOCK_SCHEMA_VERSION = 1;
 const gitRevisionSchema = zod_1.z.string().regex(/^[a-f0-9]{40}(?![\s\S])/);
 const sha256DigestSchema = zod_1.z.string().regex(/^[a-f0-9]{64}(?![\s\S])/);
+const CANONICAL_UUID_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$(?![\s\S])/u;
 const UUID_V7_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$(?![\s\S])/u;
 exports.uuidV7IdentifierSchema = zod_1.z.string().regex(UUID_V7_PATTERN, 'Expected a canonical UUID v7 identifier');
+const canonicalUuidIdentifierSchema = zod_1.z.string().regex(CANONICAL_UUID_PATTERN, 'Expected a canonical UUID identifier');
 exports.publishedMetahubNamespaceSchema = zod_1.z
     .string()
     .min(1)
     .max(96)
     .regex(/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\s\S])/u, 'Expected a canonical lowercase source namespace');
-exports.publishedMetahubOwnerSchema = zod_1.z
-    .object({
-    kind: zod_1.z.enum(['user', 'workspace', 'organization', 'platform']),
-    id: exports.uuidV7IdentifierSchema
-})
-    .strict();
+exports.publishedMetahubOwnerSchema = zod_1.z.discriminatedUnion('kind', [
+    zod_1.z.object({ kind: zod_1.z.literal('user'), id: canonicalUuidIdentifierSchema }).strict(),
+    zod_1.z.object({ kind: zod_1.z.literal('workspace'), id: exports.uuidV7IdentifierSchema }).strict(),
+    zod_1.z.object({ kind: zod_1.z.literal('organization'), id: exports.uuidV7IdentifierSchema }).strict(),
+    zod_1.z.object({ kind: zod_1.z.literal('platform'), id: exports.uuidV7IdentifierSchema }).strict()
+]);
 exports.publishedMetahubDependencyLockSchema = zod_1.z
     .object({
     sourceId: exports.uuidV7IdentifierSchema,
