@@ -110,7 +110,10 @@ export declare const suiteArchiveApplicationLinkSchema: z.ZodObject<{
     consumerApplicationKey: z.ZodString;
     providerApplicationKey: z.ZodString;
     capability: z.ZodLiteral<"messaging.conversations">;
-    contractVersion: z.ZodLiteral<"1">;
+    contractVersion: z.ZodEnum<{
+        1: "1";
+        2: "2";
+    }>;
 }, z.core.$strict>;
 export declare const suiteArchiveMetahubSchema: z.ZodObject<{
     sourceId: z.ZodString;
@@ -234,7 +237,10 @@ export declare const suiteArchiveManifestSchema: z.ZodObject<{
         consumerApplicationKey: z.ZodString;
         providerApplicationKey: z.ZodString;
         capability: z.ZodLiteral<"messaging.conversations">;
-        contractVersion: z.ZodLiteral<"1">;
+        contractVersion: z.ZodEnum<{
+            1: "1";
+            2: "2";
+        }>;
     }, z.core.$strict>>>;
     metahubs: z.ZodArray<z.ZodObject<{
         sourceId: z.ZodString;

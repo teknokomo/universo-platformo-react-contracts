@@ -8,6 +8,7 @@ import {
   uuidV7IdentifierSchema,
   type PublishedMetahubSourceLock
 } from '../publication/source-lock.js'
+import { PLAYCANVAS_RINGO_BACKEND_CONTRACT_VERSION, PLAYCANVAS_RINGO_PROVIDER_CAPABILITY } from '../playcanvas/ringo.js'
 
 export const SUITE_ARCHIVE_MANIFEST_VERSION = 1 as const
 export const MAX_SUITE_ARCHIVE_FILES = 20_000
@@ -99,8 +100,8 @@ export const suiteArchiveApplicationLinkSchema = z
   .object({
     consumerApplicationKey: identifierSchema,
     providerApplicationKey: identifierSchema,
-    capability: z.literal('messaging.conversations'),
-    contractVersion: z.literal('1')
+    capability: z.literal(PLAYCANVAS_RINGO_PROVIDER_CAPABILITY),
+    contractVersion: z.enum(['1', PLAYCANVAS_RINGO_BACKEND_CONTRACT_VERSION])
   })
   .strict()
 

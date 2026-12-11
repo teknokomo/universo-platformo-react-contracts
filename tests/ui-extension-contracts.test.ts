@@ -24,7 +24,7 @@ const manifest: UiExtensionManifest = {
       label: { defaultValue: 'Inventory', localized: { en: 'Inventory', ru: 'Инвентарь' } },
       slots: ['panel', 'toolbar'],
       capabilities: ['actions', 'forms'],
-      optionalHostServices: ['ringo.messaging.v1']
+      optionalHostServices: ['ringo.messaging.v2']
     }
   ]
 }
@@ -34,7 +34,7 @@ describe('renderer and UI extension contracts', () => {
     expect(rendererMetadataSchema.parse(renderer)).toEqual(renderer)
     expect(uiExtensionManifestSchema.parse(manifest)).toEqual(manifest)
     expectTypeOf<UiExtensionManifest['renderer']>().toEqualTypeOf<RendererMetadata>()
-    expect(UI_EXTENSION_HOST_SERVICES).toEqual(['ringo.messaging.v1'])
+    expect(UI_EXTENSION_HOST_SERVICES).toEqual(['ringo.messaging.v1', 'ringo.messaging.v2'])
     expectTypeOf<UiExtensionRuntimeContext['ringo']>().toEqualTypeOf<PlayCanvasRingoClient | undefined>()
   })
 
@@ -73,7 +73,7 @@ describe('renderer and UI extension contracts', () => {
     expect(
       uiExtensionManifestSchema.safeParse({
         ...manifest,
-        extensions: [{ ...manifest.extensions[0], optionalHostServices: ['ringo.messaging.v1', 'ringo.messaging.v1'] }]
+        extensions: [{ ...manifest.extensions[0], optionalHostServices: ['ringo.messaging.v2', 'ringo.messaging.v2'] }]
       }).success
     ).toBe(false)
     expect(
@@ -85,6 +85,16 @@ describe('renderer and UI extension contracts', () => {
         }
       }).success
     ).toBe(false)
+  })
+
+  it('continues to parse version 1 declarations while new declarations can request version 2', () => {
+    const versionOneManifest: UiExtensionManifest = {
+      ...manifest,
+      extensions: [{ ...manifest.extensions[0]!, optionalHostServices: ['ringo.messaging.v1'] }]
+    }
+
+    expect(uiExtensionManifestSchema.parse(versionOneManifest)).toEqual(versionOneManifest)
+    expect(uiExtensionManifestSchema.parse(manifest).extensions[0]?.optionalHostServices).toEqual(['ringo.messaging.v2'])
   })
 
   it('rejects unknown fields that could imply authority or executable paths', () => {
