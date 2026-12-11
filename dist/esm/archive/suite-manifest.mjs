@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getPublishedMetahubSourceGraphIssues } from '../publication/source-lock-validation.mjs';
 import { publicationCompositionLockSchema } from '../publication/composition-lock.mjs';
 import { publishedMetahubSourceLockSchema, publishedSourcePathSchema, publishedSourceLockSchema, uuidV7IdentifierSchema } from '../publication/source-lock.mjs';
+import { PLAYCANVAS_RINGO_BACKEND_CONTRACT_VERSION, PLAYCANVAS_RINGO_PROVIDER_CAPABILITY } from '../playcanvas/ringo.mjs';
 export const SUITE_ARCHIVE_MANIFEST_VERSION = 1;
 export const MAX_SUITE_ARCHIVE_FILES = 20_000;
 export const MAX_SUITE_ARCHIVE_SOURCE_LOCKS = 1_000;
@@ -82,8 +83,8 @@ export const suiteArchiveApplicationLinkSchema = z
     .object({
     consumerApplicationKey: identifierSchema,
     providerApplicationKey: identifierSchema,
-    capability: z.literal('messaging.conversations'),
-    contractVersion: z.literal('1')
+    capability: z.literal(PLAYCANVAS_RINGO_PROVIDER_CAPABILITY),
+    contractVersion: z.enum(['1', PLAYCANVAS_RINGO_BACKEND_CONTRACT_VERSION])
 })
     .strict();
 export const suiteArchiveMetahubSchema = publishedMetahubSourceLockSchema;

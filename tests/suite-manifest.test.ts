@@ -176,12 +176,17 @@ describe('suite archive manifest', () => {
           consumerApplicationKey: 'mmoomm',
           providerApplicationKey: 'ringo',
           capability: 'messaging.conversations' as const,
-          contractVersion: '1' as const
+          contractVersion: '2' as const
         }
       ]
     }
 
     expect(suiteArchiveManifestSchema.parse(linked).applicationLinks).toEqual(linked.applicationLinks)
+    const versionOneLinked = {
+      ...linked,
+      applicationLinks: [{ ...linked.applicationLinks[0]!, contractVersion: '1' as const }]
+    }
+    expect(suiteArchiveManifestSchema.parse(versionOneLinked).applicationLinks).toEqual(versionOneLinked.applicationLinks)
     expect(
       suiteArchiveManifestSchema.safeParse({
         ...linked,

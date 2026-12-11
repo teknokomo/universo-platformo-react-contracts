@@ -5,6 +5,7 @@ const zod_1 = require("zod");
 const source_lock_validation_js_1 = require("../publication/source-lock-validation.js");
 const composition_lock_js_1 = require("../publication/composition-lock.js");
 const source_lock_js_1 = require("../publication/source-lock.js");
+const ringo_js_1 = require("../playcanvas/ringo.js");
 exports.SUITE_ARCHIVE_MANIFEST_VERSION = 1;
 exports.MAX_SUITE_ARCHIVE_FILES = 20_000;
 exports.MAX_SUITE_ARCHIVE_SOURCE_LOCKS = 1_000;
@@ -85,8 +86,8 @@ exports.suiteArchiveApplicationLinkSchema = zod_1.z
     .object({
     consumerApplicationKey: identifierSchema,
     providerApplicationKey: identifierSchema,
-    capability: zod_1.z.literal('messaging.conversations'),
-    contractVersion: zod_1.z.literal('1')
+    capability: zod_1.z.literal(ringo_js_1.PLAYCANVAS_RINGO_PROVIDER_CAPABILITY),
+    contractVersion: zod_1.z.enum(['1', ringo_js_1.PLAYCANVAS_RINGO_BACKEND_CONTRACT_VERSION])
 })
     .strict();
 exports.suiteArchiveMetahubSchema = source_lock_js_1.publishedMetahubSourceLockSchema;

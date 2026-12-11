@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { PLAYCANVAS_RINGO_HOST_SERVICE } from '../playcanvas/ringo.mjs';
+import { PLAYCANVAS_RINGO_HOST_SERVICE, PLAYCANVAS_RINGO_V1_HOST_SERVICE } from '../playcanvas/ringo.mjs';
 export const UI_EXTENSION_MANIFEST_SCHEMA_VERSION = 1;
 export const UI_EXTENSION_SLOTS = ['toolbar', 'panel', 'overlay', 'status'];
 export const UI_EXTENSION_CAPABILITIES = ['actions', 'forms', 'notifications'];
-export const UI_EXTENSION_HOST_SERVICES = [PLAYCANVAS_RINGO_HOST_SERVICE];
+export const UI_EXTENSION_HOST_SERVICES = [PLAYCANVAS_RINGO_V1_HOST_SERVICE, PLAYCANVAS_RINGO_HOST_SERVICE];
 const identifierPattern = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\s\S])/;
 const localeTagPattern = /^[a-z]{2,3}(?:-[A-Z]{2})?(?![\s\S])/;
 const rendererKeySchema = z.string().min(1).max(96).regex(identifierPattern);

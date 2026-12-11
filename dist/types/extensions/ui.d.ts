@@ -3,7 +3,7 @@ import { type PlayCanvasRingoClient } from '../playcanvas/ringo.js';
 export declare const UI_EXTENSION_MANIFEST_SCHEMA_VERSION: 1;
 export declare const UI_EXTENSION_SLOTS: readonly ["toolbar", "panel", "overlay", "status"];
 export declare const UI_EXTENSION_CAPABILITIES: readonly ["actions", "forms", "notifications"];
-export declare const UI_EXTENSION_HOST_SERVICES: readonly ["ringo.messaging.v1"];
+export declare const UI_EXTENSION_HOST_SERVICES: readonly ["ringo.messaging.v1", "ringo.messaging.v2"];
 export declare const localizedLabelSchema: z.ZodObject<{
     defaultValue: z.ZodString;
     localized: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
@@ -42,6 +42,7 @@ export declare const uiExtensionDeclarationSchema: z.ZodObject<{
     }>>;
     optionalHostServices: z.ZodOptional<z.ZodArray<z.ZodEnum<{
         "ringo.messaging.v1": "ringo.messaging.v1";
+        "ringo.messaging.v2": "ringo.messaging.v2";
     }>>>;
 }, z.core.$strict>;
 export declare const uiExtensionManifestSchema: z.ZodObject<{
@@ -76,6 +77,7 @@ export declare const uiExtensionManifestSchema: z.ZodObject<{
         }>>;
         optionalHostServices: z.ZodOptional<z.ZodArray<z.ZodEnum<{
             "ringo.messaging.v1": "ringo.messaging.v1";
+            "ringo.messaging.v2": "ringo.messaging.v2";
         }>>>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
