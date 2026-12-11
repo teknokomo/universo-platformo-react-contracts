@@ -39,6 +39,7 @@ const conversation: PlayCanvasRingoConversation = {
   workspaceName: null,
   lastSequence: '0',
   unreadCount: 0,
+  isSystemEventStream: false,
   createdAt: '2026-12-06T10:00:00.000Z'
 }
 
@@ -135,6 +136,13 @@ describe('optional PlayCanvas Ringo host capability', () => {
       playCanvasRingoSendMessageRequestSchema.safeParse({ conversationId: conversation.id, content: '  ', idempotencyKey: uuidV7(5) })
         .success
     ).toBe(false)
+  })
+
+  it('defaults an omitted system-stream marker to false for existing v2 conversation records', () => {
+    const existingConversation = { ...conversation, isSystemEventStream: undefined }
+    const parsed = playCanvasRingoConversationPageSchema.parse({ items: [existingConversation], nextCursor: null })
+
+    expect(parsed.items[0]?.isSystemEventStream).toBe(false)
   })
 
   it('accepts bounded safe attachments and typed server-authored event messages', () => {

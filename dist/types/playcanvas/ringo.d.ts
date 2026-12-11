@@ -64,6 +64,7 @@ export declare const playCanvasRingoConversationSchema: z.ZodObject<{
     workspaceName: z.ZodNullable<z.ZodString>;
     lastSequence: z.ZodString;
     unreadCount: z.ZodNumber;
+    isSystemEventStream: z.ZodDefault<z.ZodBoolean>;
     createdAt: z.ZodString;
 }, z.core.$strict>;
 export declare const playCanvasRingoMessageSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
@@ -142,6 +143,7 @@ export declare const playCanvasRingoConversationPageSchema: z.ZodObject<{
         workspaceName: z.ZodNullable<z.ZodString>;
         lastSequence: z.ZodString;
         unreadCount: z.ZodNumber;
+        isSystemEventStream: z.ZodDefault<z.ZodBoolean>;
         createdAt: z.ZodString;
     }, z.core.$strict>>;
     nextCursor: z.ZodNullable<z.ZodString>;

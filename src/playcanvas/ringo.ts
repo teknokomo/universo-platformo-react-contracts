@@ -90,6 +90,7 @@ export const playCanvasRingoConversationSchema = z
     workspaceName: z.string().max(512).nullable(),
     lastSequence: sequenceSchema,
     unreadCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    isSystemEventStream: z.boolean().default(false),
     createdAt: timestampSchema
   })
   .strict()

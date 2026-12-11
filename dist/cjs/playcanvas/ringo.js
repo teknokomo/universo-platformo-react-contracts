@@ -84,6 +84,7 @@ exports.playCanvasRingoConversationSchema = zod_1.z
     workspaceName: zod_1.z.string().max(512).nullable(),
     lastSequence: sequenceSchema,
     unreadCount: zod_1.z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    isSystemEventStream: zod_1.z.boolean().default(false),
     createdAt: timestampSchema
 })
     .strict();
